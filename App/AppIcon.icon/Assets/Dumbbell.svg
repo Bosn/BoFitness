@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>BoFit dumbbell</title>
+  <g fill="#F5F3EE" transform="rotate(-30 512 512)">
+    <rect x="191" y="478" width="642" height="68" rx="34"/>
+    <rect x="162" y="402" width="66" height="220" rx="30"/>
+    <rect x="249" y="338" width="94" height="348" rx="39"/>
+    <rect x="681" y="338" width="94" height="348" rx="39"/>
+    <rect x="796" y="402" width="66" height="220" rx="30"/>
+  </g>
+</svg>

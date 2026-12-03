@@ -1,0 +1,98 @@
+en	zh-Hans	ja	ko
+Train	训练	トレーニング	훈련
+Insights	分析	分析	분석
+History	历史	履歴	기록
+Settings	设置	設定	설정
+BoFit could not complete this action	BoFit 无法完成此操作	BoFitで操作を完了できませんでした	BoFit에서 작업을 완료할 수 없습니다
+OK	好	OK	확인
+Your records could not be read or saved. Check available storage and try again.	无法读取或保存记录。请检查可用存储空间后重试。	記録を読み込むか保存できませんでした。空き容量を確認してもう一度お試しください。	기록을 읽거나 저장할 수 없습니다. 저장 공간을 확인한 후 다시 시도하세요.
+This action is unavailable in the current workout phase.	当前训练阶段无法执行此操作。	現在のトレーニング段階ではこの操作は使用できません。	현재 훈련 단계에서는 이 작업을 할 수 없습니다.
+Enter valid reps and the actual weight before continuing.	请先填写有效次数及实际重量。	有効な回数と実際の重量を入力してください。	올바른 반복 횟수와 실제 중량을 입력하세요.
+This file contains incomplete or inconsistent workout records.	文件中的训练记录不完整或不一致。	ファイル内の記録に不足または矛盾があります。	파일의 훈련 기록이 불완전하거나 일치하지 않습니다.
+This file uses an unsupported BoFit format version.	不支持此文件的 BoFit 格式版本。	このBoFitファイル形式のバージョンには対応していません。	지원하지 않는 BoFit 파일 형식 버전입니다.
+Enter an exercise name.	请输入动作名称。	種目名を入力してください。	운동 이름을 입력하세요.
+Interface language	界面语言	表示言語	화면 언어
+Follow system	跟随系统	システム設定に従う	시스템 설정 따르기
+Appearance	外观	外観	화면 모드
+Light	浅色	ライト	라이트
+Dark	深色	ダーク	다크
+Preferences	偏好设置	環境設定	환경 설정
+Workout files	训练文件	トレーニングファイル	훈련 파일
+Export new workouts	增量导出	新しい記録を書き出す	새 훈련 내보내기
+Export all workouts	全量导出	すべての記録を書き出す	모든 훈련 내보내기
+Import workout file	导入训练文件	記録ファイルを読み込む	훈련 파일 가져오기
+Workouts ready for incremental export: %lld	待增量导出的训练：%lld 次	増分書き出し対象：%lld 件	증분 내보내기 대상: %lld개
+Full exports include your latest notes and corrections. Files are saved as JSON.	全量文件包含最新笔记和更正。文件以 JSON 格式保存。	すべての記録を書き出すと、最新のメモと修正が含まれます。ファイルはJSON形式で保存されます。	전체 내보내기에는 최신 메모와 수정 사항이 포함됩니다. 파일은 JSON 형식으로 저장됩니다.
+Exported workouts: %lld	已导出训练：%lld 次	書き出した記録：%lld 件	내보낸 훈련: %lld개
+The file could not be saved. You can retry the export.	文件保存失败。可以重新导出。	ファイルを保存できませんでした。もう一度書き出してください。	파일을 저장할 수 없습니다. 다시 내보낼 수 있습니다.
+Imported: %lld · Updated: %lld · Unchanged: %lld	新增 %lld · 更新 %lld · 未变 %lld	追加 %lld · 更新 %lld · 変更なし %lld	추가 %lld · 갱신 %lld · 변경 없음 %lld
+This file could not be opened.	无法打开此文件。	このファイルを開けませんでした。	이 파일을 열 수 없습니다.
+Exertion	发力	運動	운동
+Rest	休息	休憩	휴식
+Preparation	准备	準備	준비
+1 rep	1 次	1 回	1회
+%lld reps	%lld 次	%lld 回	%lld회
+1 set	1 组	1 セット	1세트
+%lld sets	%lld 组	%lld セット	%lld세트
+Personal reflections	个人感受	振り返り	훈련 소감
+Edit	编辑	編集	편집
+Before training	训练前	開始前	훈련 전
+After training	训练后	終了後	훈련 후
+Recovery workout	今天是恢复训练	回復トレーニング	회복 훈련
+No entry	未填写	未入力	작성하지 않음
+Set %lld	第 %lld 组	セット %lld	%lld세트
+No workouts yet	还没有训练记录	トレーニング記録はありません	아직 훈련 기록이 없습니다
+Completed strength workouts appear here.	完成的力量训练会出现在这里。	完了した筋力トレーニングがここに表示されます。	완료한 근력 훈련이 여기에 표시됩니다.
+Workout details	训练详情	トレーニング詳細	훈련 상세
+No workouts in this period	这段时间还没有训练	この期間の記録はありません	이 기간에 기록이 없습니다
+Finish a workout or choose a longer date range.	完成一次训练，或选择更长的日期范围。	トレーニングを完了するか、より長い期間を選んでください。	훈련을 완료하거나 더 긴 기간을 선택하세요.
+%lld days	%lld 天	%lld 日間	%lld일
+Training overview	训练概览	トレーニング概要	훈련 개요
+Workouts	训练次数	トレーニング回数	훈련 횟수
+Completed sets	完成组数	完了セット	완료 세트
+Total time	总时长	合計時間	총 시간
+Exercise trend	动作趋势	種目別の推移	운동별 추이
+Highest-rep set per workout	每次训练的最高次数组	各トレーニングで最多回数のセット	훈련별 최다 반복 세트
+Heaviest set per workout	每次训练的最重组	各トレーニングで最も重いセット	훈련별 최고 중량 세트
+Reps	次数	回数	반복 횟수
+Weight (kg)	重量（kg）	重量（kg）	중량(kg)
+Date	日期	日付	날짜
+Sets by muscle group	按部位统计组数	筋群別のセット数	근육군별 세트 수
+Selected workout	查看训练详情	トレーニングを選択	훈련 선택
+Export date range	按日期范围导出	期間を指定して書き出す	날짜 범위로 내보내기
+Choose an end date on or after the start date.	结束日期不能早于开始日期。	終了日には開始日以降の日付を選んでください。	종료일은 시작일과 같거나 늦어야 합니다.
+Start date	开始日期	開始日	시작일
+End date	结束日期	終了日	종료일
+Both dates are included, based on when each workout started in %@.	包含起止两天，按训练在 %@ 时区的开始日期筛选。	両端の日付を含み、%@ でのトレーニング開始日を基準に選択します。	시작일과 종료일을 모두 포함하며 %@ 시간대의 훈련 시작일을 기준으로 합니다.
+Matching workouts	符合条件的训练	該当するトレーニング	해당 훈련
+Save JSON file	保存 JSON 文件	JSONファイルを保存	JSON 파일 저장
+Previously exported workouts are included. Saving marks these workouts as exported.	也包含曾经导出的训练。成功保存后，这些训练会标记为已导出。	以前に書き出した記録も含まれます。保存すると該当する記録は書き出し済みになります。	이전에 내보낸 훈련도 포함됩니다. 저장하면 해당 훈련이 내보내기 완료로 표시됩니다.
+Cancel	取消	キャンセル	취소
+Delete	删除	削除	삭제
+More	更多	その他	더 보기
+Today	今天	今日	오늘
+Training days	训练日	トレーニング日	훈련한 날
+Completed sets per day	每天完成的组数	1日ごとの完了セット数	하루 완료 세트 수
+Training days in this period: %lld	这段时间的训练天数：%lld	この期間のトレーニング日数：%lld	이 기간의 훈련 일수: %lld
+Time by phase	各阶段用时	フェーズ別の時間	단계별 시간
+%1$@ since %2$@	%2$@ 以来 %1$@	%2$@から %1$@	%2$@ 이후 %1$@
+No change since %@	%@ 以来没有变化	%@から変化なし	%@ 이후 변화 없음
+Show all	显示全部	すべて表示	모두 보기
+Show fewer	收起	折りたたむ	접기
+Workouts recorded: %lld	已记录训练：%lld 次	記録したトレーニング：%lld 件	기록된 훈련: %lld개
+Delete workout	删除这次训练	トレーニング記録を削除	훈련 기록 삭제
+Delete this workout?	要删除这次训练吗？	このトレーニング記録を削除しますか？	이 훈련 기록을 삭제할까요?
+This removes its sets, timing and notes from this iPhone. This cannot be undone.	将从这台 iPhone 中移除这次训练的组数、计时和感受，且无法撤销。	このiPhoneからセット、時間、メモの記録が削除されます。この操作は取り消せません。	이 iPhone에서 세트, 시간, 메모 기록이 삭제됩니다. 이 작업은 되돌릴 수 없습니다.
+This workout has not been exported.	这次训练还没有导出过。	このトレーニング記録はまだ書き出していません。	이 훈련 기록은 아직 내보내지 않았습니다.
+About	关于	このアプリについて	정보
+Version	版本	バージョン	버전
+BoFit works offline. Your workouts stay on this iPhone until you export them.	BoFit 可离线使用。导出之前，训练记录只保存在这台 iPhone 上。	BoFitはオフラインで動作します。書き出すまで、トレーニング記録はこのiPhoneにのみ保存されます。	BoFit은 오프라인으로 작동합니다. 내보내기 전까지 훈련 기록은 이 iPhone에만 저장됩니다.
+New bests	新纪录	自己ベスト更新	새 최고 기록
+New best	新纪录	自己ベスト	최고 기록 갱신
+Previous best: %@	此前最佳：%@	これまでのベスト：%@	이전 최고 기록: %@
+Exercises	动作数	種目数	종목 수
+This week	本周	今週	이번 주
+Weight records this week	本周重量新纪录	今週の重量新記録	이번 주 중량 신기록
+Copy this workout	复制本次训练	このワークアウトをコピー	이번 운동 복사
+Workout copied	已复制训练数据	ワークアウトをコピーしました	운동 기록을 복사했어요
+Could not copy workout	无法复制训练数据	ワークアウトをコピーできませんでした	운동 기록을 복사할 수 없어요

@@ -1,0 +1,120 @@
+en	zh-Hans	ja	ko
+A little tired	有点累	少し疲れている	조금 피곤함
+Add	添加	追加	추가
+Add exercise	添加动作	種目を追加	운동 종목 추가
+Add set	加一组	セットを追加	세트 추가
+After training	训练后	トレーニング後	운동 후
+Back	背部	背中	등
+Bar included	含杠铃杆重量	バーを含む重量	바벨 봉 포함
+Before training	训练前	トレーニング前	운동 전
+Biceps	肱二头肌	上腕二頭筋	이두근
+Bodyweight · load optional	自重动作，可选填负重	自重・追加負荷は任意	맨몸 운동 · 추가 중량 선택
+Calves	小腿	ふくらはぎ	종아리
+Chest	胸部	胸	가슴
+Choose the next exercise	选择下一个动作	次の種目を選ぶ	다음 종목 선택
+Choose today's muscles	选择今天的训练部位	今日鍛える部位を選ぶ	오늘의 운동 부위 선택
+Choosing an exercise and setting up equipment counts as preparation.	选择动作和调整器械的时间计入准备时间。	種目選びと器具のセットアップは準備時間に含まれます。	종목 선택과 기구 준비는 준비 시간에 포함됩니다.
+Clear search	清除搜索	検索をクリア	검색어 지우기
+Close	关闭	閉じる	닫기
+Complete set	完成本组	セットを完了	세트 완료
+Completed	已完成	完了	완료
+Completed %1$lld of %2$lld	已完成 %1$lld 组，共 %2$lld 组	%2$lldセット中 %1$lldセット完了	%2$lld세트 중 %1$lld세트 완료
+Completed sets	完成组数	完了セット数	완료한 세트
+Core	核心	体幹	코어
+Custom	自定义	カスタム	사용자 지정
+Custom combination	自选部位	部位を選ぶ	부위 직접 선택
+Custom exercise	自定义动作	カスタム種目	사용자 지정 종목
+Custom reps	自定义次数	回数を入力	횟수 직접 입력
+Decrease by %@ kg	减少 %@ kg	%@ kg減らす	%@ kg 줄이기
+Difficulty	难度	きつさ	난이도
+Discard this workout?	要放弃本次训练吗？	このワークアウトを破棄しますか？	이 운동 기록을 버릴까요?
+Discard workout	放弃本次训练	ワークアウトを破棄	운동 기록 버리기
+Done	完成	完了	완료
+Easy	轻松	楽	쉬움
+Edit workout notes	编辑训练感受	ワークアウトメモを編集	운동 메모 편집
+Elapsed	总时长	経過時間	경과 시간
+Enter a positive whole number.	请输入大于零的整数。	1以上の整数を入力してください。	1 이상의 정수를 입력하세요.
+Enter a weight in kg.	请以千克输入有效重量。	重量をkgで入力してください。	중량을 kg 단위로 입력하세요.
+Exercise name	动作名称	種目名	운동 종목 이름
+Exertion	发力时间	運動時間	운동 수행 시간
+Exhausted	精疲力尽	疲れ切った	완전히 지침
+External load	外加负重	追加負荷	추가 중량
+Feeling normal	状态正常	いつも通り	평소와 같음
+Feeling great	状态很好	絶好調	컨디션 좋음
+Felt strong	力量爆棚	力が出た	힘이 잘 남
+Finish exercise	结束动作	種目を終了	종목 마치기
+Finish	结束	終了	마치기
+Finish workout	结束训练	ワークアウトを終了	운동 마치기
+Finished exercises	已结束的动作	終了した種目	마친 종목
+Forearms	前臂	前腕	전완근
+Frequently used weights	常用重量	よく使う重量	자주 쓰는 중량
+Glutes	臀部	臀部	둔근
+Heaviest and highest reps	最重且次数最多	最大重量・最多回数	최고 중량 및 최다 횟수
+Heaviest set	最重的一组	最大重量のセット	최고 중량 세트
+Highest reps	次数最多的一组	最多回数のセット	최다 횟수 세트
+How did your workout go?	今天这次练得怎么样？	今日のトレーニングはどうでしたか？	오늘 운동은 어땠나요?
+How do you feel?	今天训练前感觉怎么样？	今の調子はどうですか？	지금 컨디션은 어떤가요?
+Increase by %@ kg	增加 %@ kg	%@ kg増やす	%@ kg 늘리기
+It has rested the longest of your recent combinations.	在你最近练过的组合里，它休息得最久。	最近の組み合わせの中で、最も長く休ませています。	최근 조합 중 가장 오래 쉬었습니다.
+Its sets and timing will not be saved. This cannot be undone.	本次训练的组数和计时都不会保存，且无法撤销。	セットと時間の記録は保存されません。この操作は取り消せません。	세트와 시간 기록이 저장되지 않습니다. 이 작업은 되돌릴 수 없습니다.
+Last trained %@.	上次训练：%@。	前回：%@。	마지막 운동: %@.
+Last workout	最近一次训练	直近のワークアウト	최근 운동
+Legs	腿部	脚	하체
+Lifting	发力中	セット中	세트 진행 중
+Machine display weight	按器械显示重量	マシンの表示重量	기구 표시 중량
+Muscle groups	训练部位	鍛える部位	운동 부위
+Name or equipment label	动作名称或器械标识	種目名または器具の表記	종목명 또는 기구 표기
+No matching exercises	未找到匹配的动作	該当する種目がありません	일치하는 운동 종목이 없어요
+No workout	无训练	ワークアウトなし	운동 없음
+No workouts yet this week.	本周还没有训练。	今週はまだワークアウトがありません。	이번 주에는 아직 운동 기록이 없습니다.
+Normal	正常	普通	보통
+Not trained yet.	还没有练过这个组合。	この組み合わせはまだ記録がありません。	아직 이 조합으로 운동한 기록이 없습니다.
+Off day	状态不佳	調子が悪かった	컨디션 저조
+Per dumbbell	单只哑铃重量	ダンベル片手分	덤벨 한 개 기준
+Pick a combination below. The clock starts when you tap Start workout.	在下方选择训练部位。点按“开始训练”后才开始计时。	下から部位の組み合わせを選んでください。「ワークアウトを開始」をタップすると計測が始まります。	아래에서 부위 조합을 선택하세요. ‘운동 시작’을 누르면 시간 측정이 시작됩니다.
+Planned	待完成	予定	예정
+Pre-workout note (optional)	补充训练前状态…	トレーニング前のメモ（任意）	운동 전 메모 (선택)
+Preparation	准备时间	準備時間	준비 시간
+Previous workout	上次训练	前回のワークアウト	지난 운동
+Primary muscle	主要训练部位	主な対象部位	주 운동 부위
+Quick adjust	快速调整	クイック調整	빠른 조정
+Recovery workout	今天是恢复训练	リカバリーワークアウト	회복 운동
+Reps	次数	回数	반복 횟수
+Rest	休息时间	休憩時間	휴식 시간
+Rest is running. Correct the result if it differs from the plan.	正在计休息时间。如与计划不同，请改成实际结果。	休憩を計測中です。予定と違った場合は実際の結果に直してください。	휴식 시간을 측정 중입니다. 계획과 달랐다면 실제 결과로 고치세요.
+Resting	组间休息	セット間の休憩	세트 간 휴식
+Set %1$lld of %2$lld	第 %1$lld 组（共 %2$lld 组）	%2$lldセット中 %1$lldセット目	%2$lld세트 중 %1$lld세트
+Set plan	本动作组数	セット一覧	세트 목록
+Set progress	组数进度	セットの進み具合	세트 진행 상황
+Set the planned weight and reps, then start the set.	先设好计划的重量和次数，再开始本组。	予定の重量と回数を設定してから、セットを開始します。	계획한 중량과 횟수를 정한 뒤 세트를 시작하세요.
+Shoulders	肩部	肩	어깨
+Skip set	跳过本组	セットをスキップ	세트 건너뛰기
+Skipped	已跳过	スキップ	건너뜀
+Start first set	开始第一组	最初のセットを開始	첫 세트 시작
+Start next set	开始下一组	次のセットを開始	다음 세트 시작
+Start set	开始本组	セットを開始	세트 시작
+Start workout	开始训练	ワークアウトを開始	운동 시작
+Starting reference	起始重量参考	開始重量の目安	시작 중량 참고값
+Steady performance	发挥稳定	安定していた	안정적으로 수행함
+Suggested for today	今日建议	今日のおすすめ	오늘의 추천
+This week	本周	今週	이번 주
+Tired	疲劳	疲れている	피곤함
+Today's workout	今日训练	今日のワークアウト	오늘의 운동
+Too easy	整体太轻松	楽すぎた	너무 쉬웠음
+Trained	已训练	ワークアウトあり	운동함
+Training	训练	トレーニング	트레이닝
+Triceps	肱三头肌	上腕三頭筋	삼두근
+Very hard	很难	とてもきつい	매우 힘듦
+Weight	重量	重量	중량
+Weight convention	重量计算方式	重量の記録方法	중량 기록 방식
+When you finish, tap Complete set. Rest starts at that moment.	做完后点按“完成本组”，休息从这一刻开始计时。	終わったら「セットを完了」をタップ。その瞬間から休憩の計測が始まります。	끝나면 '세트 완료'를 누르세요. 그 순간부터 휴식 시간이 측정됩니다.
+Workout	训练中	ワークアウト	운동
+Workout complete	训练完成	ワークアウト完了	운동 완료
+Workout summary (optional)	写下本次总结…	ワークアウトの振り返り（任意）	운동 소감 (선택)
+Workout time	训练总时长	ワークアウト時間	총 운동 시간
+Workout totals	本次训练	ワークアウトの合計	운동 합계
+Workouts this week: %lld	本周训练次数：%lld	今週のワークアウト数：%lld	이번 주 운동 횟수: %lld
+Change weight sign	切换重量正负号	重量の正負を切り替え	중량 부호 전환
+Correct weight	修正重量	重量を修正	중량 수정
+Correct reps	修正次数	回数を修正	횟수 수정
+Correct the weight or reps of this set.	修正这一组的重量或次数。	このセットの重量または回数を修正します。	이 세트의 중량이나 횟수를 수정합니다.

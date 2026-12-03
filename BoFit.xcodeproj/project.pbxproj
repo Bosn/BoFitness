@@ -1,0 +1,544 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		E6E3FE503F582F58BFAB4E85 /* BoFitActivity.appex in Embed App Extensions */ = {
+			isa = PBXBuildFile;
+			fileRef = 04E84CC499B068CE50931685 /* BoFitActivity.appex */;
+			settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); };
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0237906D0EE661A2341E1473 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 42B6D68F8FA43F096BD38378 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DEE660F7E43AE722F8FDABA8;
+			remoteInfo = BoFitActivity;
+		};
+		A2FB0E22822A9AACA92189BC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 42B6D68F8FA43F096BD38378 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1A001E3AE4DB598EFEBBC3E0;
+			remoteInfo = BoFit;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9413D403589DE8CC6A6C312B /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				E6E3FE503F582F58BFAB4E85 /* BoFitActivity.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		ACEA09304099D2E920B5A75F /* BoFit.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = BoFit.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		04E84CC499B068CE50931685 /* BoFitActivity.appex */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.app-extension;
+			includeInIndex = 0;
+			path = BoFitActivity.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		26BBECEA717B4E79F9165996 /* BoFitUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = BoFitUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		53D40EC0597332A7D0FD2114 /* Exceptions for "App" */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 1A001E3AE4DB598EFEBBC3E0 /* BoFit */;
+		};
+		4FE252C0651C5E2FE6014241 /* Exceptions for "Widget" */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = DEE660F7E43AE722F8FDABA8 /* BoFitActivity */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		18B5F7206B10F41DD7EE6196 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				53D40EC0597332A7D0FD2114 /* Exceptions for "App" */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		933DF8FE0F69215FF52F62D4 /* Core */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Core;
+			sourceTree = "<group>";
+		};
+		00A871C828BC6A09A671F8C2 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		DE1B78621B720FA918E797D0 /* Widget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4FE252C0651C5E2FE6014241 /* Exceptions for "Widget" */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		F63349DFCC76D9808DFE3F78 /* UITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B7621DB5FA4A2AF64A992568 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EA4E51FE9E0DD9530BCE8C17 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		64A70D01DC8D665942ED9876 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4C096EAB5D557B7CDF9DC249 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				ACEA09304099D2E920B5A75F /* BoFit.app */,
+				04E84CC499B068CE50931685 /* BoFitActivity.appex */,
+				26BBECEA717B4E79F9165996 /* BoFitUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		637F83B8264CBA41F4AD67AE /* BoFit */ = {
+			isa = PBXGroup;
+			children = (
+				18B5F7206B10F41DD7EE6196 /* App */,
+				933DF8FE0F69215FF52F62D4 /* Core */,
+				00A871C828BC6A09A671F8C2 /* Shared */,
+				DE1B78621B720FA918E797D0 /* Widget */,
+				F63349DFCC76D9808DFE3F78 /* UITests */,
+				4C096EAB5D557B7CDF9DC249 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1A001E3AE4DB598EFEBBC3E0 /* BoFit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3A20E521C7E7F7AA7745FA9E /* Build configuration list for BoFit */;
+			buildPhases = (
+				6F3BCDE8BEF49720DC9C811B /* Sources */,
+				B7621DB5FA4A2AF64A992568 /* Frameworks */,
+				E4A8395DEBAF440CBDCDA4E6 /* Resources */,
+				9413D403589DE8CC6A6C312B /* Embed App Extensions */,
+			);
+			buildRules = ();
+			dependencies = (
+				FE642EF02F64E8ACF312C2CB /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				18B5F7206B10F41DD7EE6196 /* App */,
+				933DF8FE0F69215FF52F62D4 /* Core */,
+				00A871C828BC6A09A671F8C2 /* Shared */,
+			);
+			name = BoFit;
+			productName = BoFit;
+			productReference = ACEA09304099D2E920B5A75F /* BoFit.app */;
+			productType = "com.apple.product-type.application";
+		};
+		DEE660F7E43AE722F8FDABA8 /* BoFitActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0597C624F4FB85C33B859447 /* Build configuration list for BoFitActivity */;
+			buildPhases = (
+				690B1E54C7CF5238487395BB /* Sources */,
+				EA4E51FE9E0DD9530BCE8C17 /* Frameworks */,
+				5F7975F91801A9D651C3715E /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				DE1B78621B720FA918E797D0 /* Widget */,
+				00A871C828BC6A09A671F8C2 /* Shared */,
+			);
+			name = BoFitActivity;
+			productName = BoFitActivity;
+			productReference = 04E84CC499B068CE50931685 /* BoFitActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		F4EE8F656B2D1503102F6E07 /* BoFitUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2FF0B527770A0F76B42BEC14 /* Build configuration list for BoFitUITests */;
+			buildPhases = (
+				6B3C7C83F868D375440903DA /* Sources */,
+				64A70D01DC8D665942ED9876 /* Frameworks */,
+				242373E8341B03FCE624E9AF /* Resources */,
+			);
+			buildRules = ();
+			dependencies = (
+				4D5080E891899D394E3AC73A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F63349DFCC76D9808DFE3F78 /* UITests */,
+			);
+			name = BoFitUITests;
+			productName = BoFitUITests;
+			productReference = 26BBECEA717B4E79F9165996 /* BoFitUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		42B6D68F8FA43F096BD38378 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					1A001E3AE4DB598EFEBBC3E0 = {
+						CreatedOnToolsVersion = 27.2;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {enabled = 1; };
+						};
+					};
+					DEE660F7E43AE722F8FDABA8 = {
+						CreatedOnToolsVersion = 27.2;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {enabled = 1; };
+						};
+					};
+					F4EE8F656B2D1503102F6E07 = {CreatedOnToolsVersion = 27.2; TestTargetID = 1A001E3AE4DB598EFEBBC3E0; };
+				};
+			};
+			buildConfigurationList = 041AAA91C9E8CA6C87688557 /* Build configuration list for project */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+				ja,
+				ko,
+			);
+			mainGroup = 637F83B8264CBA41F4AD67AE /* BoFit */;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4C096EAB5D557B7CDF9DC249 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1A001E3AE4DB598EFEBBC3E0 /* BoFit */,
+				DEE660F7E43AE722F8FDABA8 /* BoFitActivity */,
+				F4EE8F656B2D1503102F6E07 /* BoFitUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E4A8395DEBAF440CBDCDA4E6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5F7975F91801A9D651C3715E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		242373E8341B03FCE624E9AF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6F3BCDE8BEF49720DC9C811B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		690B1E54C7CF5238487395BB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6B3C7C83F868D375440903DA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FE642EF02F64E8ACF312C2CB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DEE660F7E43AE722F8FDABA8 /* BoFitActivity */;
+			targetProxy = 0237906D0EE661A2341E1473 /* PBXContainerItemProxy */;
+		};
+		4D5080E891899D394E3AC73A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1A001E3AE4DB598EFEBBC3E0 /* BoFit */;
+			targetProxy = A2FB0E22822A9AACA92189BC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		451E414D79BCED1518FA3CA9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		B0B36CBD2D89DED9561B90BD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		9D8280A681283DE6A3ABFCE3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = Signing/WeeklyTraining.entitlements;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BoFit;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.3.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bosn.BoFit;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		8F4769B362A5C74F1CBFCE23 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = Signing/WeeklyTraining.entitlements;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BoFit;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.3.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bosn.BoFit;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		87B85343A47165259E475C5A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = Signing/WeeklyTraining.entitlements;
+				INFOPLIST_FILE = Widget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "BoFit Activity";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 0.3.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bosn.BoFit.Activity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		63C65F652915BD1A591FB912 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = Signing/WeeklyTraining.entitlements;
+				INFOPLIST_FILE = Widget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "BoFit Activity";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 0.3.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bosn.BoFit.Activity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		84D6DD5FF6B1C2FF7CEBEF1B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.3.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bosn.BoFit.UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = BoFit;
+			};
+			name = Debug;
+		};
+		E2210D0887475CF63867D91C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.3.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bosn.BoFit.UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = BoFit;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		041AAA91C9E8CA6C87688557 /* Build configuration list for project */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				451E414D79BCED1518FA3CA9 /* Debug */,
+				B0B36CBD2D89DED9561B90BD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3A20E521C7E7F7AA7745FA9E /* Build configuration list for BoFit */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9D8280A681283DE6A3ABFCE3 /* Debug */,
+				8F4769B362A5C74F1CBFCE23 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0597C624F4FB85C33B859447 /* Build configuration list for BoFitActivity */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				87B85343A47165259E475C5A /* Debug */,
+				63C65F652915BD1A591FB912 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		2FF0B527770A0F76B42BEC14 /* Build configuration list for BoFitUITests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				84D6DD5FF6B1C2FF7CEBEF1B /* Debug */,
+				E2210D0887475CF63867D91C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 42B6D68F8FA43F096BD38378 /* Project object */;
+}

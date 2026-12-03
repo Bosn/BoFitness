@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "work/**", "release/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  records:
+    name: Localization and changelog
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_localizations.py
+      - run: python3 scripts/changelog.py --check
+
+  macos:
+    name: Build, test and capture
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+          ls /Applications | grep -i xcode || true
+          xcrun simctl list devices available | grep -E "^-- |iPhone" || true
+      - name: Core tests
+        run: swift test 2>&1 | tee "$RUNNER_TEMP/core-tests.log" | grep -E "error:|failed|passed|Executed" | tail -n 80
+      - name: Build
+        id: build
+        if: ${{ !cancelled() }}
+        run: ./scripts/ci/build.sh "$RUNNER_TEMP/build.log"
+      - name: Interface tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 30
+        run: ./scripts/ci/ui-tests.sh "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: |
+            ${{ runner.temp }}/shots
+            ${{ runner.temp }}/build.log
+            ${{ runner.temp }}/core-tests.log
+          if-no-files-found: ignore
+          retention-days: 7

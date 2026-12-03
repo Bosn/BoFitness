@@ -1,0 +1,15 @@
+en	zh-Hans	ja	ko
+Weekly training	每周训练	週間トレーニング	주간 운동
+See your workouts, total training time and new weight records for this week.	查看本周训练次数、总时长和新的重量纪录。	今週のワークアウト回数、合計時間、重量の新記録を確認できます。	이번 주 운동 횟수, 총 운동 시간, 새 중량 기록을 확인하세요.
+This week	本周	今週	이번 주
+%lld workout	%lld 次训练	ワークアウト %lld 回	운동 %lld회
+%lld workouts	%lld 次训练	ワークアウト %lld 回	운동 %lld회
+Total time	总时长	合計時間	총 시간
+Trained	已训练	ワークアウトあり	운동함
+No workout	无训练	ワークアウトなし	운동 없음
+Today	今天	今日	오늘
+New weight record	新重量纪录	重量の新記録	새 중량 기록
+Latest of %lld records	最新纪录（共 %lld 项）	%lld 種目中の最新記録	%lld종목 중 최신 기록
+%1$@, %2$@ to %3$@ kilograms	%1$@，从 %2$@ 增至 %3$@ 千克	%1$@、%2$@キロから%3$@キロに更新	%1$@, %2$@kg에서 %3$@kg으로 향상
+Open BoFit to load your weekly training.	打开 BoFit，查看本周训练。	BoFitを開くと今週の記録が表示されます。	BoFit을 열어 이번 주 운동 기록을 불러오세요.
+Training data is unavailable. Open BoFit to refresh.	暂时无法读取训练记录。打开 BoFit 刷新。	記録を読み込めません。BoFitを開いて更新してください。	운동 기록을 불러올 수 없어요. BoFit을 열어 새로고침하세요.
