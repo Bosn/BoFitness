@@ -1,7 +1,6 @@
 #!/bin/bash
-# Run the interface tests built by build.sh in two passes (screenshot tour, then the
-# remaining tests), export every attachment under its attachment name, and fail
-# after exporting if either pass failed.
+# Run the screenshot tour, clipboard check and remaining interface tests built by build.sh.
+# Export attachments under their test names and report the result of each pass.
 # Usage: ui-tests.sh <output directory>. Set BOFIT_FRESH_INSTALL=1 to uninstall the app from the
 # simulator before each pass, which continuous integration always does.
 # Set BOFIT_TEST_PINYIN=1 on a simulator configured with the Simplified Chinese Pinyin keyboard
@@ -86,7 +85,23 @@ run() {
 
 run tour -only-testing:BoFitUITests/ScreenshotTourTests
 tour=$?
+
+# Read the simulator clipboard from the host after the two copy actions. An iOS
+# test runner is a different app and cannot reliably read BoFit's pasteboard.
+clipboard=1
+if printf '%s' 'BoFit clipboard fixture' | xcrun simctl pbcopy "$udid" && run clipboard -only-testing:BoFitUITests/CopyWorkoutTests; then
+  xcrun simctl pbpaste "$udid" | python3 -c '
+import json, sys
+workout = json.load(sys.stdin)
+assert workout["documentType"] == "boFitWorkout"
+assert workout["status"] == "completed"
+assert workout["completedSetCount"] == 0
+'
+  clipboard=$?
+fi
+
 run tests \
+  -skip-testing:BoFitUITests/CopyWorkoutTests \
   -skip-testing:BoFitUITests/ScreenshotTourTests \
   -skip-testing:BoFitUITests/ChineseInputTests/testComposedPinyinSearchAndMultilineNoteSurviveRelaunch
 tests=$?
@@ -102,7 +117,7 @@ if [ "${BOFIT_TEST_PINYIN:-0}" = "1" ]; then
 fi
 
 find "$out" -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" \) | sed -E "s#^$out/##" | sort
-if [ "$tour" -ne 0 ] || [ "$tests" -ne 0 ] || [ "$pinyin" -ne 0 ]; then
-  echo "Interface tests failed (tour $tour, tests $tests, pinyin $pinyin)."
+if [ "$tour" -ne 0 ] || [ "$clipboard" -ne 0 ] || [ "$tests" -ne 0 ] || [ "$pinyin" -ne 0 ]; then
+  echo "Interface tests failed (tour $tour, clipboard $clipboard, tests $tests, pinyin $pinyin)."
   exit 1
 fi

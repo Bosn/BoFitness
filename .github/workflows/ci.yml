@@ -30,7 +30,7 @@ jobs:
   macos:
     name: Build, test and capture
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain
@@ -48,7 +48,7 @@ jobs:
         run: ./scripts/ci/build.sh "$RUNNER_TEMP/build.log"
       - name: Interface tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 30
+        timeout-minutes: 50
         run: ./scripts/ci/ui-tests.sh "$RUNNER_TEMP/shots"
       - uses: actions/upload-artifact@v4
         if: always()

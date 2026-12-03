@@ -1,7 +1,7 @@
 import XCTest
 
 final class CopyWorkoutTests: XCTestCase {
-    func testCopiesPlainJSONFromSummaryAndDetails() throws {
+    func testCopyActionsFromSummaryAndDetails() {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
@@ -32,17 +32,6 @@ final class CopyWorkoutTests: XCTestCase {
         summaryImage.lifetime = .keepAlways
         add(summaryImage)
 
-        let note = app.textViews["training.post.note"]
-        reveal(note)
-        note.press(forDuration: 0.8)
-        let paste = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Paste")).firstMatch
-        XCTAssertTrue(paste.waitForExistence(timeout: 5))
-        paste.tap()
-        let pasted = try XCTUnwrap(note.value as? String)
-        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(pasted.utf8)) as? [String: Any])
-        XCTAssertEqual(payload["documentType"] as? String, "boFitWorkout")
-        XCTAssertEqual(payload["status"] as? String, "completed")
-        XCTAssertEqual(payload["completedSetCount"] as? Int, 0)
         app.terminate()
         app.launchArguments.removeAll { $0 == "-BoFitReset" }
         app.launch()
