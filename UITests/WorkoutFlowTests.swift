@@ -79,25 +79,44 @@ final class WorkoutFlowTests: XCTestCase {
 
     func testOptionalReflectionDraftsSurviveRelaunch() {
         tap("training.preset.chest-triceps")
-        let pre = element("training.pre.note")
+        let pre = app.textViews["training.pre.note"]
         reveal(pre)
         pre.tap()
-        pre.typeText("Test vault\nFictional training log")
+        let firstLine = "Test vault"
+        let secondLine = "Fictional training log"
+        let preDraft = firstLine + "\n" + secondLine
+        pre.typeText(firstLine)
+        assertDraft(firstLine, in: pre, stage: "after typing the first line")
+        pre.typeText(XCUIKeyboardKey.return.rawValue)
+        assertDraft(firstLine + "\n", in: pre, stage: "after inserting the newline")
+        pre.typeText(secondLine)
+        assertDraft(preDraft, in: pre, stage: "before relaunch")
         relaunchKeepingRecords()
-        XCTAssertEqual(element("training.pre.note").value as? String, "Test vault\nFictional training log")
+        assertDraft(preDraft, in: pre, stage: "after relaunch")
         tap("training.start")
         tap("training.finish")
-        let post = element("training.post.note")
+        let post = app.textViews["training.post.note"]
         reveal(post)
         post.tap()
-        post.typeText("Test reflection")
+        let postDraft = "Test reflection"
+        post.typeText(postDraft)
+        assertDraft(postDraft, in: post, stage: "before relaunch")
         relaunchKeepingRecords()
-        XCTAssertEqual(element("training.post.note").value as? String, "Test reflection")
+        assertDraft(postDraft, in: post, stage: "after relaunch")
         tap("training.done")
         let session = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'history.session.'")).firstMatch
         XCTAssertTrue(session.waitForExistence(timeout: 5))
         session.tap()
-        XCTAssertTrue(app.staticTexts["Test reflection"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts[postDraft].waitForExistence(timeout: 5))
+    }
+
+    private func assertDraft(_ text: String, in field: XCUIElement, stage: String,
+                             file: StaticString = #filePath, line: UInt = #line) {
+        let expected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: field)
+        let result = XCTWaiter.wait(for: [expected], timeout: 10)
+        let actual = field.value as? String
+        XCTAssertEqual(result, .completed, "Expected the complete draft \(stage). Found: \(String(reflecting: actual))",
+                       file: file, line: line)
     }
 
     private func relaunchKeepingRecords() {

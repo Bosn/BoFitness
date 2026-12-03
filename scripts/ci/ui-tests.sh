@@ -22,6 +22,7 @@ fi
 echo "Simulator: $(./scripts/ci/pick-simulator.sh) ($udid)"
 destination="platform=iOS Simulator,id=$udid"
 bundle_id="com.bosn.BoFit"
+runner_id="com.bosn.BoFit.UITests.xctrunner"
 
 # Boot ahead of the first launch so the first test does not absorb the boot time.
 xcrun simctl boot "$udid" >/dev/null 2>&1 || true
@@ -48,7 +49,8 @@ run() {
   local shots="$out/$label"
   rm -rf "$bundle" "$shots"
   mkdir -p "$shots"
-  # Start each pass with no running instance for XCUITest to join.
+  # Release both processes before the next XCUITest session takes the device.
+  xcrun simctl terminate "$udid" "$runner_id" >/dev/null 2>&1 || true
   xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
   # A fresh install also drops the Live Activity and the container. On a developer's Mac that container may
   # hold a library worth keeping, so remove it only in continuous integration or when asked to.
@@ -88,8 +90,24 @@ tour=$?
 
 # Read the simulator clipboard from the host after the two copy actions. An iOS
 # test runner is a different app and cannot reliably read BoFit's pasteboard.
-clipboard=1
-if printf '%s' 'BoFit clipboard fixture' | xcrun simctl pbcopy "$udid" && run clipboard -only-testing:BoFitUITests/CopyWorkoutTests; then
+run_clipboard() {
+  printf '%s' 'BoFit clipboard fixture' | xcrun simctl pbcopy "$udid" || return 1
+  run "$1" -only-testing:BoFitUITests/CopyWorkoutTests
+}
+
+run_clipboard clipboard
+clipboard=$?
+if [ "$clipboard" -eq 65 ] &&
+    grep -Fq "Failed to launch app with identifier: $runner_id" "$out/clipboard.log" &&
+    grep -Fq 'for reason: Busy ("Application failed preflight checks")' "$out/clipboard.log" &&
+    ! grep -Fq "Test Case '-[" "$out/clipboard.log"; then
+  echo "The simulator rejected the clipboard test runner as busy before any test started. Retrying once."
+  sleep 2
+  run_clipboard clipboard-retry
+  clipboard=$?
+fi
+
+if [ "$clipboard" -eq 0 ]; then
   xcrun simctl pbpaste "$udid" | python3 -c '
 import json, sys
 workout = json.load(sys.stdin)
