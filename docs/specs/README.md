@@ -9,3 +9,4 @@
 - [0.3.2 single-workout clipboard](0.3.2.md) and [change record](../changes/0.3.2.md)
 - [0.3.3 signed loads and fixed EZ-bar curl variants](0.3.3.md) and [change record](../changes/0.3.3.md)
 - [0.3.4 carried set values, manual rest and set corrections](0.3.4.md) and [change record](../changes/0.3.4.md)
+- [0.3.5 pinned training actions and fine weight adjustment](0.3.5.md) and [change record](../changes/0.3.5.md)

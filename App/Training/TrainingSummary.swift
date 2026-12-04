@@ -28,7 +28,7 @@ struct TrainingCompletionView: View {
     private func page(_ layout: PageLayout) -> some View {
         Columns(wide: layout.twoColumns, spacing: Theme.Space.xl) {
             resultColumn
-            reflectionColumn(layout)
+            reflectionColumn
         }
     }
 
@@ -41,18 +41,18 @@ struct TrainingCompletionView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func reflectionColumn(_ layout: PageLayout) -> some View {
+    private var reflectionColumn: some View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
             TrainingPostForm(post: post)
-            if layout.short {
-                doneAction
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var doneAction: some View {
-        PrimaryAction(title: L("Done"), icon: "checkmark") { done() }
+        PrimaryAction(title: L("Done"), icon: "checkmark") {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            done()
+        }
             .accessibilityIdentifier("training.done")
     }
 }

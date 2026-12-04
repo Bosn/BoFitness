@@ -240,6 +240,10 @@ struct SetEntrySheet: View {
     }
 
     private static let steps: [WeightStep] = [
+        WeightStep(id: "minus1", amount: -1),
+        WeightStep(id: "minus0_5", amount: -0.5),
+        WeightStep(id: "plus0_5", amount: 0.5),
+        WeightStep(id: "plus1", amount: 1),
         WeightStep(id: "minus5", amount: -5),
         WeightStep(id: "minus2_5", amount: -2.5),
         WeightStep(id: "plus2_5", amount: 2.5),
@@ -399,9 +403,7 @@ struct SetEntrySheet: View {
             .focused($focused)
             .accessibilityIdentifier(field == .weight ? "training.weight.input" : "training.reps.input")
             .onAppear {
-                if manualReps || (field == .weight && store.frequentWeights(id: definition.id).isEmpty) {
-                    focused = true
-                }
+                if field == .reps && manualReps { focused = true }
             }
             .onChange(of: input) { _, _ in
                 // A correction saves once, when it is confirmed; the working set follows every valid entry.
@@ -467,6 +469,7 @@ struct SetEntrySheet: View {
                         Chip(title: trainingWeightText(weight) + " kg", selected: Double(normalizedInput) == weight) {
                             if save(weight: weight) { dismiss() }
                         }
+                        .accessibilityIdentifier("training.weight.frequent.\(weight)")
                     }
                 }
             }

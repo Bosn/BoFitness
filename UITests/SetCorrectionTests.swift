@@ -64,9 +64,7 @@ final class SetCorrectionTests: XCTestCase {
                       label("training.finished.barbell-bench-press.set.2"))
         capture("Finished exercise after correction")
 
-        // iOS 27 minimizes the navigation bar while the workout scrolls. Scroll back to the top, as a lifter
-        // would, so the Finish workout toolbar action is visible again on every supported display.
-        scrollToTop()
+        XCTAssertTrue(app.buttons["training.finish"].isHittable)
         tap("training.finish")
         tap("training.done")
 
@@ -83,14 +81,6 @@ final class SetCorrectionTests: XCTestCase {
         XCTAssertTrue(label("history.set.barbell-bench-press.2").contains("× 6"),
                       label("history.set.barbell-bench-press.2"))
         capture("History after correction")
-    }
-
-    private func scrollToTop() {
-        let scroll = app.scrollViews.firstMatch
-        guard scroll.exists else { return }
-        let top = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.23, dy: 0.15))
-        let bottom = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.23, dy: 0.85))
-        for _ in 0..<6 { top.press(forDuration: 0.06, thenDragTo: bottom) }
     }
 
     private func capture(_ name: String) {

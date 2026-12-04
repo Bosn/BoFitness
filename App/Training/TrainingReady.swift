@@ -35,13 +35,13 @@ struct TrainingSetupView: View {
     private func page(_ layout: PageLayout) -> some View {
         let sideWidth: CGFloat? = layout.twoColumns ? 320 : nil
         return Columns(wide: layout.twoColumns, spacing: Theme.Space.xl) {
-            mainColumn(layout)
+            mainColumn
             sideColumn
                 .frame(width: sideWidth)
         }
     }
 
-    private func mainColumn(_ layout: PageLayout) -> some View {
+    private var mainColumn: some View {
         let suggestion: CombinationSuggestion? = store.suggestedCombination()
         let chosen: [Muscle] = store.pre.muscles
         return VStack(alignment: .leading, spacing: Theme.Space.m) {
@@ -51,9 +51,6 @@ struct TrainingSetupView: View {
                                choose: { (muscles: [Muscle]) in choose(muscles) },
                                chooseCustom: { choosingMuscles = true })
             TrainingPreForm(pre: pre)
-            if layout.short {
-                startAction
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -93,6 +90,7 @@ struct TrainingSetupView: View {
 
     // Starting with no explicit choice records the suggestion as the choice, keeping the feeling and the note.
     private func start() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         if store.pre.muscles.isEmpty {
             guard let suggestion = store.suggestedCombination() else { return }
             var value: PreWorkout = store.pre

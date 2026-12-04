@@ -1,4 +1,4 @@
-# BoFit 0.3.4 — Current product specification
+# BoFit 0.3.5 — Current product specification
 
 BoFit is an offline iPhone strength log. The user records individual sets and the intervals spent preparing, lifting and resting. Apple Watch handles cardio independently. No account or network service is required.
 
@@ -19,8 +19,8 @@ For each exercise in a finished workout, compare its best completed set with the
 - Offer chest and triceps, back and biceps, legs, shoulders and custom muscle combinations. Prioritize recent combinations, drawn from the workouts in the library. Choosing an exercise and setting up equipment counts as preparation.
 - Search a bundled catalog by Chinese or English name, equipment label, alias or partial input. Prioritize previously completed movements matching today's muscles. Allow custom exercises. Use one identity across translations.
 - Start each exercise with four planned sets. Reps offer 6, 8, 10, 12, 14, 16, 18 and custom positive integers. Accept signed decimal kg for any exercise. Record assistance as a negative load, such as −47 kg for an assisted pull-up. Dumbbells use weight per dumbbell, barbells include the bar, machines use display weight, and bodyweight exercises can omit load. Difficulty starts at normal, with easy and very hard alternatives.
-- The weight editor offers steps of −5, −2.5, +2.5 and +5 kg beside the field. A step applies to the value in the field, treats an empty field as zero, can cross zero and is saved like typed input. Use the sign button beside the field with the decimal keyboard.
-- For a catalog exercise without history, randomly choose one editable, labeled reference from a bundled AI-assisted list. Custom exercises without reference values start blank. Hide previous-performance and frequently-used controls until history exists. Prefill the most recently completed load and repetitions on return. Planned sets after the working set have no values of their own: they follow the working set's weight and repetitions, and the next set starts from the actual result of the previous one. A change to the working set never alters a completed set. Use 10 repetitions only when the exercise has no earlier set.
+- The weight editor opens with fixed steps of −1, −0.5, +0.5 and +1 kg before the larger −5, −2.5, +2.5 and +5 kg steps. Steps apply to the field, use zero for an empty working load and can cross zero. Tap the field or the sign button for the decimal keyboard.
+- Show up to five distinct numeric loads from completed sets of this exercise, ordered by frequency, most recent use, then weight. Include completed sets from the current workout. Tapping a frequently used weight saves it and closes the editor. For a catalog exercise without history, randomly choose one editable, labeled reference from a bundled AI-assisted list. Custom exercises without reference values start blank. Prefill the most recently completed load and repetitions on return. Planned sets after the working set follow its weight and repetitions, and the next set starts from the actual result of the previous one. A change to the working set never alters a completed set. Use 10 repetitions only when the exercise has no earlier set.
 - Start first set begins exertion. Only Complete set ends exertion and starts rest. Opening or changing the working set's weight, repetitions or difficulty never changes the phase or any timestamp, whether the set is planned, lifting or resting. Start next set accepts the result, ends rest and starts lifting.
 - Under the set's position, a line says what to do in the current phase: set the plan and start, tap Complete set to end the set, or correct the result while rest runs.
 - Correct the weight or repetitions of any completed set: in the set plan and the finished exercises of the workout in progress, and in the details of a finished workout. A correction changes only that result. It never changes a phase, a timestamp, the timing or another set, and a weight can be cleared only for a bodyweight exercise. A correction to a finished workout saves on Done as a new revision, updates statistics, bests and the widget, and keeps the workout's place in the export ledger, as a reflection edit does.
@@ -32,7 +32,7 @@ For each exercise in a finished workout, compare its best completed set with the
 
 Support portrait and both landscape orientations on iPhone 16 Pro Max and later Pro Max generations, and on iPhone Duo's outer and unfolded inner displays. Build with iOS 27.1 SDK or later. Use available dimensions, preserve timers, focus, input, selected session and range across rotation and folding. In short landscape layouts keep the input and keyboard dismissal reachable.
 
-Pin each screen's one primary action to the bottom edge above the tab bar, in reach while the content scrolls. Move it aside while the keyboard is up. In a window less than 520 points tall, keep the action beside the set card.
+Pin the green action for the current training step to the bottom safe area, outside the scroll viewport. Keep it in reach while scrolling, rotating, folding and editing a note, including above the keyboard. During a workout, place Finish workout beside the green action in the same bar.
 
 Stack active controls, history and sets in narrow workout layouts and use adjacent panes when wide. Stack Insights totals, trend and detail when narrow. In a wide layout put workout detail alongside a larger trend pane. Let form choices wrap, make notes scrollable and put completed totals beside reflection when space permits.
 
@@ -65,7 +65,7 @@ The local library and public archive have independent format versions and docume
 7. With no history, Train shows no suggestion and Start workout is unavailable until muscles are chosen. After two chest and triceps workouts and two back and biceps workouts on different days, the combination trained longer ago is suggested with its date, and one tap starts it.
 8. A single leg workout within the window is not suggested while two other combinations each have two workouts. With only that one workout in the window, it is suggested.
 9. The current week marks each day with a finished workout and today, and states the number of workouts this week. A day without a workout is not marked as missed.
-10. During a set, the hint names Complete set. Editing the weight while lifting keeps the set lifting, and a +2.5 kg step changes 60 to 62.5 and is kept when the editor closes. A −5 kg step from 2.5 gives 0.
+10. During a set, apply +1 kg and +0.5 kg to 60 kg to reach 61.5 kg, then apply −1 kg and −0.5 kg to return to 60 kg. A −1 kg step from 0.5 kg gives −0.5 kg. Select a frequently used weight and verify the set keeps lifting.
 11. Start a workout by mistake, discard it and confirm. Train returns to the ready state, history is unchanged and the count of workouts ready for incremental export is unchanged.
 12. Finish a workout whose bench press is heavier than in every earlier workout. The completion screen and the details show it as a new best with the earlier set and its date. An exercise done for the first time is not marked.
 13. Over a range with workouts on several days, Insights draws a bar for each day, states the number of training days, and states the change of an exercise trend from its first point with that point's date.
@@ -75,6 +75,7 @@ The local library and public archive have independent format versions and docume
 17. In all four interface languages and both appearances, no label is truncated on iPhone 17 Pro Max in portrait, and every control keeps a 44-point target at the largest standard text size.
 18. Set the first set to 45 kg × 12 and complete it. The next set starts at 45 kg × 12, and the later planned sets show the same values.
 19. Correct a completed set to 8 repetitions while the next set rests: the rest clock keeps running and the working set keeps its values. Correct a set of a finished workout in History: the details, bests and Insights show the new value and the workout's duration is unchanged.
+20. On both Duo displays in portrait and both landscapes, scroll Train, an active workout and its summary. Start workout, the current set action, Finish workout and summary Done remain reachable without scrolling back. Type into a workout note and reach the pinned action above the keyboard.
 
 ## Interface family
 

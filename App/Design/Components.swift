@@ -100,8 +100,7 @@ struct Card<Content: View>: View {
 
 // MARK: - Page
 
-/// The geometry a page is laid out in: its size, whether it takes two columns and whether it is too short for the
-/// pinned action bar.
+/// The geometry a page is laid out in, including whether a short two-column layout can use a compact phase card.
 struct PageLayout {
     let size: CGSize
     let twoColumns: Bool
@@ -121,8 +120,7 @@ extension PageLayout {
 }
 
 /// A page: the display title, an optional subtitle and trailing actions over scrolling content at the page width,
-/// with the screen's one primary action pinned to the bottom edge. In a short window the bar is not shown and the
-/// screen places its action inline.
+/// with the screen's primary action pinned to the bottom safe area, outside the scroll viewport.
 struct PageScaffold<Trailing: View, Content: View, Action: View>: View {
     private let title: String?
     private let subtitle: String?
@@ -132,7 +130,6 @@ struct PageScaffold<Trailing: View, Content: View, Action: View>: View {
     private let content: (PageLayout) -> Content
     private let action: (PageLayout) -> Action
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var keyboardVisible = false
 
     init(title: String?, subtitle: String? = nil, width: CGFloat = Theme.Layout.pageWidth,
          @ViewBuilder trailing: @escaping () -> Trailing,
@@ -158,12 +155,6 @@ struct PageScaffold<Trailing: View, Content: View, Action: View>: View {
     var body: some View {
         GeometryReader { proxy in
             page(PageLayout(size: proxy.size, dynamicTypeSize: dynamicTypeSize))
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-            keyboardVisible = true
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-            keyboardVisible = false
         }
     }
 
@@ -216,14 +207,15 @@ struct PageScaffold<Trailing: View, Content: View, Action: View>: View {
 
     @ViewBuilder
     private func bar(_ layout: PageLayout) -> some View {
-        if pinsAction && !layout.short && !keyboardVisible {
+        if pinsAction {
             action(layout)
                 .frame(maxWidth: Theme.Layout.actionWidth)
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, layout.margin)
-                .padding(.vertical, Theme.Space.m)
+                .padding(.vertical, layout.size.height < Theme.Layout.shortHeight ? Theme.Space.xs : Theme.Space.m)
                 .background(Theme.canvas)
                 .overlay(alignment: .top) { fade }
+                .layoutPriority(1)
         }
     }
 

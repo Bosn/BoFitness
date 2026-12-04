@@ -119,6 +119,79 @@ final class WorkoutFlowTests: XCTestCase {
                        file: file, line: line)
     }
 
+    func testTrainingDockStaysTappableWhileScrollingInEveryOrientation() {
+        app.launchArguments += ["-BoFitDemo"]
+        app.launch()
+        tap("training.preset.chest-triceps")
+
+        let orientations: [(UIDeviceOrientation, String)] = [
+            (.portrait, "portrait"), (.landscapeLeft, "landscape-left"), (.landscapeRight, "landscape-right")
+        ]
+        for (orientation, name) in orientations {
+            XCUIDevice.shared.orientation = orientation
+            assertPinned("training.start")
+            capture("dock-\(name)-ready")
+        }
+        app.buttons["training.start"].tap()
+        assertPinned("training.addExercise", also: "training.finish")
+        app.buttons["training.addExercise"].tap()
+        tap("catalog.exercise.barbell-bench-press")
+        assertPinned("training.startSet", also: "training.finish")
+        app.buttons["training.startSet"].tap()
+        for (orientation, name) in orientations {
+            XCUIDevice.shared.orientation = orientation
+            assertPinned("training.completeSet", also: "training.finish")
+            capture("dock-\(name)-lifting")
+        }
+        app.buttons["training.completeSet"].tap()
+        assertPinned("training.startNextSet", also: "training.finish")
+        app.buttons["training.finish"].tap()
+        for (orientation, name) in orientations {
+            XCUIDevice.shared.orientation = orientation
+            assertPinned("training.done")
+            capture("dock-\(name)-summary")
+        }
+        app.buttons["training.done"].tap()
+        let session = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'history.session.'")).firstMatch
+        XCTAssertTrue(session.waitForExistence(timeout: 5))
+    }
+
+    func testStartWorkoutStaysReachableWithTheNoteKeyboardOpen() {
+        tap("training.preset.chest-triceps")
+        let note = element("training.pre.note")
+        reveal(note)
+        note.tap()
+        note.typeText("Fictional setup note")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["training.start"].isHittable)
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["training.start"].isHittable)
+        capture("dock-landscape-note-keyboard")
+        app.buttons["training.start"].tap()
+        XCTAssertTrue(app.buttons["training.addExercise"].waitForExistence(timeout: 5))
+    }
+
+    private func assertPinned(_ id: String, also secondaryID: String? = nil,
+                              file: StaticString = #filePath, line: UInt = #line) {
+        let action = app.buttons[id]
+        let scroll = app.scrollViews.firstMatch
+        XCTAssertTrue(action.waitForExistence(timeout: 6), id, file: file, line: line)
+        XCTAssertTrue(action.isHittable, id, file: file, line: line)
+        XCTAssertGreaterThanOrEqual(action.frame.minY + 1, scroll.frame.maxY, id, file: file, line: line)
+        let top = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.25))
+        let bottom = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.75))
+        for _ in 0..<3 { bottom.press(forDuration: 0.05, thenDragTo: top) }
+        XCTAssertTrue(action.isHittable, id, file: file, line: line)
+        XCTAssertGreaterThanOrEqual(action.frame.minY + 1, scroll.frame.maxY, id, file: file, line: line)
+        if let secondaryID {
+            XCTAssertTrue(app.buttons[secondaryID].isHittable, secondaryID, file: file, line: line)
+        }
+        top.press(forDuration: 0.05, thenDragTo: bottom)
+        XCTAssertTrue(action.isHittable, id, file: file, line: line)
+    }
+
     private func relaunchKeepingRecords() {
         app.terminate()
         app.launchArguments.removeAll { $0 == "-BoFitReset" }

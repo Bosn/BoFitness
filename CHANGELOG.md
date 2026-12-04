@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.5
+
+- Keep the green training action floating through scrolling, rotation, folding and note editing. Keep Finish workout beside the current phase action.
+- Add fixed ±1 kg and ±0.5 kg weight steps. Show the quick controls and frequently used loads before opening the keyboard.
+
+[Release specification](docs/specs/0.3.5.md)
+
 ## 0.3.4
 
 - The next set starts from the previous set's actual weight and repetitions, and the later planned sets follow the working set instead of reverting to 10 repetitions.

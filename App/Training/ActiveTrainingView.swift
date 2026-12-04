@@ -19,7 +19,10 @@ struct ActiveTrainingView: View {
         PageScaffold(title: nil) { layout in
             content(layout)
         } action: { _ in
-            primaryAction
+            HStack(spacing: Theme.Space.s) {
+                primaryAction
+                finishWorkoutAction
+            }
         }
         .toolbar(.visible, for: .navigationBar)
         .navigationTitle(Text(verbatim: L("Workout")))
@@ -27,13 +30,6 @@ struct ActiveTrainingView: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 moreMenu
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { store.finishWorkout() } label: {
-                    Text(verbatim: typeSize >= .xLarge ? L("Finish") : L("Finish workout"))
-                }
-                .accessibilityLabel(Text(verbatim: L("Finish workout")))
-                .accessibilityIdentifier("training.finish")
             }
         }
         .confirmationDialog(Text(verbatim: L("Discard this workout?")), isPresented: $discardAsked,
@@ -68,7 +64,7 @@ struct ActiveTrainingView: View {
             if let exercise = session.currentExercise, let definition = store.definition(id: exercise.exerciseID) {
                 exerciseColumns(exercise, definition: definition, layout: layout)
             } else {
-                nextExerciseCard(layout)
+                nextExerciseCard
             }
             finishedCard
         }
@@ -86,19 +82,15 @@ struct ActiveTrainingView: View {
             VStack(alignment: .leading, spacing: Theme.Space.m) {
                 if layout.short {
                     WorkoutPhaseCard(session: session, compact: true)
-                    nextAction(exercise)
                 }
                 setPlanCard(exercise)
             }
         }
     }
 
-    private func nextExerciseCard(_ layout: PageLayout) -> some View {
+    private var nextExerciseCard: some View {
         Card(spacing: Theme.Space.l) {
             WorkoutNextExerciseIntro(muscles: session.pre.muscles)
-            if layout.short {
-                addExerciseAction
-            }
         }
     }
 
@@ -206,6 +198,16 @@ struct ActiveTrainingView: View {
     }
 
     // MARK: The next step
+
+    private var finishWorkoutAction: some View {
+        Button { store.finishWorkout() } label: {
+            Text(verbatim: typeSize >= .xLarge ? L("Finish") : L("Finish workout"))
+                .multilineTextAlignment(.center)
+        }
+        .buttonStyle(.boSecondaryLarge)
+        .accessibilityLabel(Text(verbatim: L("Finish workout")))
+        .accessibilityIdentifier("training.finish")
+    }
 
     @ViewBuilder
     private var primaryAction: some View {

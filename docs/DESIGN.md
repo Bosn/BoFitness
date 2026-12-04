@@ -84,7 +84,7 @@ Shared components live in `App/Design/`. Reach for these before writing a new co
 
 | Component | Purpose |
 | --- | --- |
-| `PageScaffold` | Display title, optional subtitle and trailing actions over scrolling content at the page width, and the screen's one primary action pinned in a bottom bar. It hands the content a `PageLayout` that says whether the page takes two columns and whether it is short. The bar hides while the keyboard is up and in a short window |
+| `PageScaffold` | Display title, optional subtitle and trailing actions over scrolling content at the page width. Pin the screen's primary action in a separate bar at the bottom safe area, including above the keyboard. Pass `PageLayout` to the content for two-column and short-window decisions |
 | `PrimaryAction` | The full-width filled button a screen gives to `PageScaffold` as its pinned action |
 | `.card()`, `Card` | The standard surface, with optional tint. `Card` is a full-width column of content on that surface |
 | `SectionTitle`, `CardTitle`, `Eyebrow` | Headings inside a page and a card, and the small tracked label above a title or a value |
@@ -121,7 +121,7 @@ The app has four destinations in the system tab bar, or the side rail on the out
 **Train** has three states.
 
 - *Ready.* A tinted card names the muscles for today and gives the reason in a sentence: when they were last trained, or that they have rested longest. Below it are the muscle combinations as chips, the optional pre-workout reflection, and the current week. The pinned action starts the workout.
-- *Workout.* A phase card tinted in the phase color shows the phase by name and symbol and its clock in the Clock role, with the workout time beside it. The set card follows: the exercise, the position in the set plan as words and as a `SetMeter`, one line that says what to do in this phase, and the weight and repetitions as two input wells. The previous result, the set plan and the finished exercises come after it. Completed rows of the set plan and each completed set under a finished exercise open their corrections. The pinned action is the next step of the phase. Finishing the workout is a toolbar button and discarding it sits in an overflow menu.
+- *Workout.* A phase card tinted in the phase color shows the phase by name and symbol and its clock in the Clock role, with the workout time beside it. The set card follows: the exercise, the position in the set plan as words and as a `SetMeter`, one line that says what to do in this phase, and the weight and repetitions as two input wells. The previous result, the set plan and the finished exercises come after it. Completed rows of the set plan and each completed set under a finished exercise open their corrections. The green pinned action advances the phase. Finish workout sits beside it as a bordered secondary action. Discard workout sits in the overflow menu.
 - *Summary.* The elapsed time in the Hero role, the totals as a `StatGroup` and the time as a `SplitBar`, any new personal bests with the set they beat, and the optional post-workout reflection. A secondary copy button follows the totals and confirms a successful copy in place. The pinned action closes the summary.
 
 **Insights** starts with a `SegmentedChoice` for the range. It then shows the totals, the completed sets of each day as bars, the heaviest set of one exercise over time with its change stated in words, the time by phase, and the sets by muscle group. Selecting a point or a row reveals that workout.
@@ -130,14 +130,15 @@ The app has four destinations in the system tab bar, or the side rail on the out
 
 **Settings** is a system form on the canvas: preferences, workout files, and what the app is.
 
-From 680 points wide, at a text size below the accessibility sizes, a screen lays its content out in two columns: the action and its inputs in one, supporting evidence in the other. In a window less than 520 points tall the phase card and the primary action move to the top of the second column, beside the set card, and the pinned bar is not shown.
+From 680 points wide, at a text size below the accessibility sizes, a screen lays its inputs and supporting evidence out in two columns. In a short two-column window the compact phase card sits beside the set card. Below 520 points of available height the pinned bar reduces its vertical padding and retains the regular touch targets.
 
 ## Interaction
 
 - Editing a set never changes the workout's phase. Only the pinned Complete set action ends lifting and starts rest; the weight, repetitions and difficulty of the working set can be changed in any phase.
 - Selections show a checkmark or an explicit selected state. A phase carries its name and symbol alongside its color. A previous result is shown with its real weight, repetitions and completion date and time.
 - Deleting a workout is a trailing swipe on its row in History, and an item in the overflow menu of an open workout. Deleting and discarding ask for confirmation in a dialog that names what will be lost, and they cannot be undone. Destructive controls are `danger` and carry a symbol.
-- Forms keep the system keyboard and date pickers, with a visible way to finish editing. The pinned action steps aside while the keyboard is up. Otherwise its bar reserves a separate area below the scroll viewport, so touches and VoiceOver actions on visible form controls reach those controls.
+- Forms keep the system keyboard and date pickers, with a visible way to finish editing. The pinned bar reserves space below the scroll viewport, and the keyboard can move that bar up with the safe area. Visible form controls remain independently tappable.
+- The weight editor shows the four fine steps first, then the larger steps and chips for frequently used weights when available. Open the decimal keyboard on demand from the field or sign control.
 - Every control keeps its VoiceOver name and identifier when its appearance changes. A meter or a chart states its value in words. Weekday indicators expose their day and training status as static text.
 - At larger Dynamic Type sizes, keep the navigation title readable by moving a long secondary action into the list or using a short localized verb with the full accessibility label. Verify both appearances, all four interface languages, and rotation or folding during editing.
 
