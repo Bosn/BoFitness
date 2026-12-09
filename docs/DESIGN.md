@@ -30,7 +30,9 @@ Values are sRGB, light then dark. Every color adapts to the appearance automatic
 | `ink` | `#1B1D1B` | `#ECEEE9` | Primary text |
 | `inkSecondary` | `#5C625C` | `#A3A9A2` | Supporting text, the preparation phase |
 | `inkTertiary` | `#8A908A` | `#717771` | Metadata, placeholders, disabled |
-| `jade` | `#147566` | `#5EC7AD` | Primary action, selection, progress, the lifting phase |
+| `jade` | `#147566` | `#5EC7AD` | Primary action, selection, completed progress, the lifting phase |
+| `liftingProgressLight` | `#9BC5B8` | `#316457` | Lifting segment's lighter fill |
+| `liftingProgressDark` | `#559B88` | `#478F7C` | Lifting segment's stronger fill |
 | `onAccent` | `#FFFFFF` | `#0B1A16` | Text and icons on a jade fill |
 | `rest` | `#6A5ACD` | `#A99DF2` | The rest phase and rest time, and nothing else |
 | `ember` | `#AB4D1F` | `#F2A361` | A new personal best, and nothing else |
@@ -76,7 +78,7 @@ A unit such as kg follows its number in the system face at Callout size. A numbe
 - Spacing follows a 4-point grid: 4, 8, 12, 16, 24, 32, 48. Cards are padded by 16. Sections are 24 apart and cards within a section 12 apart.
 - Pages use a 16-point margin on a compact width and 32 points from 700 points wide. Content is at most 1080 points wide, and a single reading column at most 760.
 - Every control has a touch target of at least 44 by 44 points. The pinned action is 52 points tall.
-- Motion is short and functional: 0.2 seconds ease-out for state changes and a gentle spring for progress. With Reduce Motion, changes are immediate.
+- Motion is short and functional: 0.2 seconds ease-out for state changes and a gentle spring for progress. The lifting tint changes every 0.95 seconds while lifting. With Reduce Motion, changes are immediate, the lifting tint is steady and the weight-record notice omits the burst.
 
 ## Components
 
@@ -93,7 +95,8 @@ Shared components live in `App/Design/`. Reach for these before writing a new co
 | `Numeral` | A clock, weight, count or total in the numeral face |
 | `StatGroup` | Two to four labeled numerals with full-width labels and values, stacked when a row does not fit |
 | `MeterBar`, `SplitBar` | A linear measure on a track, and one bar divided into labeled parts |
-| `SetMeter` | One segment per planned set: completed, current, to come or skipped |
+| `SetMeter` | An 8-point segment for each set. Jade fills the segment from the start of rest. A lifting segment changes between two jade tints, planned sets retain the pale track, and skipped sets use a dashed outline |
+| `WeightRecordCelebration` | A transient, non-interactive ember trophy notice with the achieved weight and a brief firework burst. Keep the notice and accessibility announcement with Reduce Motion |
 | `WeekStrip` | The seven days of the current week, marking training days and today |
 | `SegmentedChoice` | A short row of exclusive choices in a sunken track |
 | `.inputWell()` | The sunken, bordered surface behind a value that can be edited |
@@ -121,7 +124,7 @@ The app has four destinations in the system tab bar, or the side rail on the out
 **Train** has three states.
 
 - *Ready.* A tinted card names the muscles for today and gives the reason in a sentence: when they were last trained, or that they have rested longest. Below it are the muscle combinations as chips, the optional pre-workout reflection, and the current week. The pinned action starts the workout.
-- *Workout.* A phase card tinted in the phase color shows the phase by name and symbol and its clock in the Clock role, with the workout time beside it. The set card follows: the exercise, the position in the set plan as words and as a `SetMeter`, one line that says what to do in this phase, and the weight and repetitions as two input wells. The previous result, the set plan and the finished exercises come after it. Completed rows of the set plan and each completed set under a finished exercise open their corrections. The green pinned action advances the phase. Finish workout sits beside it as a bordered secondary action. Discard workout sits in the overflow menu.
+- *Workout.* A phase card tinted in the phase color shows the phase by name and symbol and its clock in the Clock role, with the workout time beside it. The set card follows: the exercise, the position in the set plan as words and as a `SetMeter`, one line that says what to do in this phase, and the weight and repetitions as two input wells. The set card also has a warm-up switch on the first two slots while they are planned or lifting, five difficulty chips and paired Previous workout and All-time best references. Stack the references at accessibility sizes. The set plan and finished exercises follow. Completed rows of the set plan and each completed set under a finished exercise open their corrections. The green pinned action advances the phase. Finish workout sits beside it as a bordered secondary action. Discard workout sits in the overflow menu.
 - *Summary.* The elapsed time in the Hero role, the totals as a `StatGroup` and the time as a `SplitBar`, any new personal bests with the set they beat, and the optional post-workout reflection. A secondary copy button follows the totals and confirms a successful copy in place. The pinned action closes the summary.
 
 **Insights** starts with a `SegmentedChoice` for the range. It then shows the totals, the completed sets of each day as bars, the heaviest set of one exercise over time with its change stated in words, the time by phase, and the sets by muscle group. Selecting a point or a row reveals that workout.
@@ -135,7 +138,7 @@ From 680 points wide, at a text size below the accessibility sizes, a screen lay
 ## Interaction
 
 - Editing a set never changes the workout's phase. Only the pinned Complete set action ends lifting and starts rest; the weight, repetitions and difficulty of the working set can be changed in any phase.
-- Selections show a checkmark or an explicit selected state. A phase carries its name and symbol alongside its color. A previous result is shown with its real weight, repetitions and completion date and time.
+- Selections show a checkmark or an explicit selected state. A phase carries its name and symbol alongside its color. Comparison results show real weight, repetitions and completion date and time. Both in-progress and recorded warm-ups carry a text label.
 - Deleting a workout is a trailing swipe on its row in History, and an item in the overflow menu of an open workout. Deleting and discarding ask for confirmation in a dialog that names what will be lost, and they cannot be undone. Destructive controls are `danger` and carry a symbol.
 - Forms keep the system keyboard and date pickers, with a visible way to finish editing. The pinned bar reserves space below the scroll viewport, and the keyboard can move that bar up with the safe area. Visible form controls remain independently tappable.
 - The weight editor shows the four fine steps first, then the larger steps and chips for frequently used weights when available. Open the decimal keyboard on demand from the field or sign control.

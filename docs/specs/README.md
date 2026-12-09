@@ -10,3 +10,4 @@
 - [0.3.3 signed loads and fixed EZ-bar curl variants](0.3.3.md) and [change record](../changes/0.3.3.md)
 - [0.3.4 carried set values, manual rest and set corrections](0.3.4.md) and [change record](../changes/0.3.4.md)
 - [0.3.5 pinned training actions and fine weight adjustment](0.3.5.md) and [change record](../changes/0.3.5.md)
+- [0.4.0 exercise references, set progress, warm-ups and signing reminder](0.4.0.md) and [change record](../changes/0.4.0.md)

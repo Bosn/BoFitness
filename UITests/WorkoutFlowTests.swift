@@ -45,10 +45,21 @@ final class WorkoutFlowTests: XCTestCase {
         XCTAssertTrue(element("training.completeSet").waitForExistence(timeout: 5))
         XCTAssertFalse(element("training.startNextSet").exists)
         XCTAssertEqual(element("training.weight").value as? String, "12.5 kg")
-        tap("training.reps")
-        tap("training.reps.12")
+        // A partly occluded control can report hittable behind the translucent navigation bar.
+        let reps = element("training.reps")
+        let scroll = app.scrollViews.firstMatch
+        let center = scroll.frame.midY
+        let dragStart = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.22, dy: 0.5))
+        for _ in 0..<6 where abs(reps.frame.midY - center) > 48 {
+            let distance = min(66, max(-66, center - reps.frame.midY))
+            let dragEnd = dragStart.withOffset(CGVector(dx: 0, dy: distance))
+            dragStart.press(forDuration: 0.06, thenDragTo: dragEnd, withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        XCTAssertLessThanOrEqual(abs(reps.frame.midY - center), 48)
+        reps.tap()
+        tap("training.reps.14")
         XCTAssertTrue(element("training.completeSet").waitForExistence(timeout: 5))
-        XCTAssertEqual(element("training.reps").value as? String, "12")
+        XCTAssertEqual(element("training.reps").value as? String, "14")
         capture("Training lifting after edits in landscape")
 
         tap("training.completeSet")
@@ -56,10 +67,10 @@ final class WorkoutFlowTests: XCTestCase {
         capture("Training rest in landscape")
         XCUIDevice.shared.orientation = .landscapeRight
         tap("training.startNextSet")
-        // The next set starts from the previous result, not from the default ten repetitions.
+        // The next set starts from the previous result.
         XCTAssertTrue(element("training.completeSet").waitForExistence(timeout: 5))
         XCTAssertEqual(element("training.weight").value as? String, "12.5 kg")
-        XCTAssertEqual(element("training.reps").value as? String, "12")
+        XCTAssertEqual(element("training.reps").value as? String, "14")
         tap("training.finish")
         tap("training.post.feltStrong")
         tap("training.post.recovery")
@@ -75,6 +86,74 @@ final class WorkoutFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Exercise trend"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Personal reflections"].exists)
         capture("Dashboard in landscape")
+    }
+
+    func testProgressTurnsGreenDuringRestAndCelebratesOnlyTheCompletedWorkingRecord() {
+        app.launchArguments += ["-BoFitDemo", "-appearance", "light"]
+        app.launch()
+        tap("training.preset.chest-triceps")
+        tap("training.start")
+        tap("training.addExercise")
+        tap("catalog.exercise.barbell-bench-press")
+
+        let progress = element("training.setProgress")
+        XCTAssertEqual(progress.value as? String, "Completed 0 of 4")
+        XCTAssertEqual(element("training.weight").value as? String, "55 kg")
+        XCTAssertEqual(element("training.reps").value as? String, "8")
+        XCTAssertTrue(element("training.previousPerformance").exists)
+        XCTAssertTrue(element("training.allTimePerformance").exists)
+        tap("training.warmup")
+        tap("training.difficulty.veryEasy")
+        XCTAssertTrue(element("training.difficulty.veryEasy").isSelected)
+        XCTAssertTrue(element("training.difficulty.hard").exists)
+        capture("exercise-reference-and-warmup")
+        app.scrollViews.firstMatch.swipeDown()
+        tap("training.startSet")
+        XCTAssertEqual(progress.value as? String, "Completed 0 of 4. Set 1 in progress")
+        capture("set-1-lifting")
+        tap("training.weight")
+        tap("training.weight.step.plus5")
+        tap("training.entry.done")
+        tap("training.completeSet")
+        XCTAssertFalse(element("training.weightRecord").exists)
+        XCTAssertEqual(progress.value as? String, "Completed 1 of 4")
+
+        tap("training.startNextSet")
+        XCTAssertEqual(progress.value as? String, "Completed 1 of 4. Set 2 in progress")
+        XCTAssertFalse(element("training.weightRecord").exists)
+        app.scrollViews.firstMatch.swipeDown()
+        tap("training.completeSet")
+        XCTAssertTrue(element("training.weightRecord").exists)
+        capture("set-2-completed-record")
+        XCTAssertEqual(progress.value as? String, "Completed 2 of 4")
+        XCTAssertTrue(element("training.startNextSet").exists)
+        capture("set-2-completed-during-rest")
+
+        tap("training.startNextSet")
+        XCTAssertEqual(progress.value as? String, "Completed 2 of 4. Set 3 in progress")
+        XCTAssertFalse(element("training.warmup").exists)
+        capture("set-3-lifting")
+    }
+
+    func testDevelopmentSigningReminderAppearsOnEachOpeningWithin48Hours() {
+        app.launchArguments += ["-BoFitProvisioningHours", "47"]
+        app.launch()
+        let reminder = app.alerts["Development signing expires soon"]
+        XCTAssertTrue(reminder.waitForExistence(timeout: 5))
+        capture("development-signing-reminder")
+        reminder.buttons["OK"].tap()
+        XCTAssertTrue(reminder.waitForNonExistence(timeout: 3))
+        XCUIApplication(bundleIdentifier: "com.apple.Preferences").activate()
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 3) || app.state == .runningBackgroundSuspended)
+        app.activate()
+        XCTAssertTrue(reminder.waitForExistence(timeout: 5))
+        reminder.buttons["OK"].tap()
+        app.terminate()
+        app.launchArguments.removeLast()
+        app.launchArguments.append("49")
+        app.launch()
+        XCTAssertTrue(element("training.start").waitForExistence(timeout: 5))
+        XCTAssertFalse(reminder.exists)
     }
 
     func testOptionalReflectionDraftsSurviveRelaunch() {

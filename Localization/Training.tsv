@@ -104,7 +104,7 @@ Too easy	整体太轻松	楽すぎた	너무 쉬웠음
 Trained	已训练	ワークアウトあり	운동함
 Training	训练	トレーニング	트레이닝
 Triceps	肱三头肌	上腕三頭筋	삼두근
-Very hard	很难	とてもきつい	매우 힘듦
+Very hard	很困难	とてもきつい	매우 힘듦
 Weight	重量	重量	중량
 Weight convention	重量计算方式	重量の記録方法	중량 기록 방식
 When you finish, tap Complete set. Rest starts at that moment.	做完后点按“完成本组”，休息从这一刻开始计时。	終わったら「セットを完了」をタップ。その瞬間から休憩の計測が始まります。	끝나면 '세트 완료'를 누르세요. 그 순간부터 휴식 시간이 측정됩니다.
@@ -118,3 +118,9 @@ Change weight sign	切换重量正负号	重量の正負を切り替え	중량 �
 Correct weight	修正重量	重量を修正	중량 수정
 Correct reps	修正次数	回数を修正	횟수 수정
 Correct the weight or reps of this set.	修正这一组的重量或次数。	このセットの重量または回数を修正します。	이 세트의 중량이나 횟수를 수정합니다.
+All-time best	历史最高	歴代最高	역대 최고
+Hard	困难	きつい	힘듦
+No previous working sets	暂无正式组记录	ワーキングセットの記録なし	본 세트 기록 없음
+Set %lld in progress	第 %lld 组进行中	セット %lld を実施中	%lld번 세트 진행 중
+Very easy	很轻松	とても楽	매우 쉬움
+Warm-up set	热身组	ウォームアップセット	워밍업 세트

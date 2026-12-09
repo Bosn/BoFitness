@@ -184,17 +184,14 @@ final class WorkoutStore: ObservableObject {
 
     @discardableResult func addExercise(id: String) -> Bool {
         guard let def = definition(id: id) else { lastError = .invalidAction; return false }
-        let resting = active?.currentExercise.flatMap { exercise -> WorkoutSet? in
-            guard exercise.exerciseID == id, let set = exercise.currentSet,
-                  set.status == .resting, Self.hasResult(set, def) else { return nil }
-            return set
-        }
-        let previous = resting ?? recentCompletedSet(id: id)
-        let reference = previous == nil ? chooseReference(def.referenceWeights) : nil
-        let load = previous?.weightKg ?? reference
-        let reps = previous?.reps ?? WorkoutSet.defaultReps
         return editSession { session, now in
             try closeExercise(&session, at: now)
+            let previous = previousFirstSet(id: id) ?? session.exercises.reversed().lazy
+                .filter { $0.exerciseID == id }.flatMap { $0.sets.reversed() }
+                .first { $0.status == .completed }
+            let reference = previous == nil ? chooseReference(def.referenceWeights) : nil
+            let load = previous?.weightKg ?? reference
+            let reps = previous?.reps ?? WorkoutSet.defaultReps
             let sets = (0..<4).map { _ in WorkoutSet(weightKg: load, reps: reps) }
             session.exercises.append(WorkoutExercise(exerciseID: id, startedAt: now, sets: sets, referenceWeight: reference))
         }
@@ -211,14 +208,19 @@ final class WorkoutStore: ObservableObject {
     }
 
     /// Ends the lifting of the working set and starts its rest. Only this action starts rest.
-    @discardableResult func completeSet() -> Bool {
-        editExercise { exercise, _, now in
+    @discardableResult func completeSet(onWeightRecord: ((WorkoutSet) -> Void)? = nil) -> Bool {
+        let saved = editExercise { exercise, _, now in
             guard let i = exercise.currentSetIndex, exercise.sets[i].status == .lifting else {
                 throw WorkoutError.invalidAction
             }
             exercise.sets[i].completedAt = now
             exercise.sets[i].status = .resting
         }
+        if saved, let onWeightRecord, let exercise = active?.currentExercise, let set = exercise.currentSet,
+           breaksWeightRecord(set, exerciseID: exercise.exerciseID) {
+            onWeightRecord(set)
+        }
+        return saved
     }
 
     // Editing the working set never changes its status or its timestamps. The planned sets after it have no
@@ -255,6 +257,15 @@ final class WorkoutStore: ObservableObject {
 
     @discardableResult func setDifficulty(_ difficulty: Difficulty) -> Bool {
         editSet { $0.difficulty = difficulty }
+    }
+
+    @discardableResult func setWarmup(_ isWarmup: Bool) -> Bool {
+        editExercise { exercise, _, _ in
+            guard let index = exercise.currentSetIndex, exercise.canMarkWarmup(at: index) else {
+                throw WorkoutError.invalidAction
+            }
+            exercise.sets[index].isWarmup = isWarmup
+        }
     }
 
     @discardableResult func startNextSet() -> Bool {

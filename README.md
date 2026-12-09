@@ -16,7 +16,7 @@ BoFit is an offline strength training log for iPhone. It remembers what you lift
 These iPhone simulator screenshots use fictional workouts. Select an image to view it at full size.
 
 - **Choose today's muscles.** See which of your recent muscle combinations has had the longest break, along with its last workout date. Pick another combination or add a note about how you feel before starting.
-- **Log one set at a time.** BoFit fills in the last recorded weight and reps for an exercise, then carries each set's actual result into the next. Tap **Complete set** to start rest. You can correct a weight or rep count later and keep the original timing. The Lock Screen can show elapsed rest between sets.
+- **Log one set at a time.** BoFit starts a returning exercise with the weight and reps from the first recorded set of its previous workout. Compare the previous workout and all-time bests while you log each set. Mark either of the first two sets as a warm-up. Tap **Complete set** to fill its progress segment and start rest. A new working weight record gets a brief firework burst. You can correct a weight or rep count later and keep the original timing. The Lock Screen can show elapsed rest between sets.
 - **See what changed.** History keeps the individual sets, session notes and personal bests. Insights breaks down preparation, lifting and rest, charts activity over 7, 30 or 90 days, and shows how the heaviest set of each exercise changed across workouts.
 - **Take your records with you.** Copy one finished workout as JSON, export your full history, or select new workouts or a date range. Full exports include corrections and the latest notes. Import a backup to restore your log.
 

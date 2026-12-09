@@ -93,6 +93,7 @@ struct SplitBar: View {
 
 /// One segment per planned set: completed, current, to come or skipped.
 struct SetMeter: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The state of one planned set.
     enum Step {
         case completed, current, upcoming, skipped
@@ -109,7 +110,9 @@ struct SetMeter: View {
     }
 
     private var valueText: String {
-        String(format: L("Completed %1$lld of %2$lld"), Int64(completedCount), Int64(steps.count))
+        let completed = String(format: L("Completed %1$lld of %2$lld"), Int64(completedCount), Int64(steps.count))
+        guard let index = steps.firstIndex(of: .current) else { return completed }
+        return completed + ". " + String(format: L("Set %lld in progress"), Int64(index + 1))
     }
 
     var body: some View {
@@ -119,10 +122,11 @@ struct SetMeter: View {
                     .frame(maxWidth: .infinity)
             }
         }
-        .frame(height: 8)
+        .frame(height: Theme.Layout.setMeterHeight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: L("Set progress")))
         .accessibilityValue(Text(verbatim: valueText))
+        .accessibilityIdentifier("training.setProgress")
     }
 
     @ViewBuilder
@@ -131,8 +135,17 @@ struct SetMeter: View {
         case .completed:
             Capsule(style: .continuous).fill(Theme.jade)
         case .current:
-            Capsule(style: .continuous).fill(Theme.track)
-                .overlay { Capsule(style: .continuous).strokeBorder(Theme.ink.opacity(0.75), lineWidth: 1.5) }
+            if reduceMotion {
+                Capsule(style: .continuous).fill(Theme.liftingProgressDark)
+            } else {
+                Capsule(style: .continuous).fill(Theme.liftingProgressLight)
+                    .overlay {
+                        Capsule(style: .continuous).fill(Theme.liftingProgressDark)
+                            .phaseAnimator([false, true]) { fill, dark in
+                                fill.opacity(dark ? 1 : 0)
+                            } animation: { _ in Theme.liftingPulse }
+                    }
+            }
         case .upcoming:
             Capsule(style: .continuous).fill(Theme.track)
         case .skipped:

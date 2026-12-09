@@ -18,7 +18,7 @@ enum PostFeeling: String, Codable, CaseIterable {
 }
 
 enum Difficulty: String, Codable, CaseIterable {
-    case normal, easy, veryHard
+    case normal, easy, hard, veryEasy, veryHard
 }
 
 enum WeightConvention: String, Codable, CaseIterable {
@@ -87,11 +87,12 @@ struct WorkoutTiming: Codable, Equatable {
 
 struct WorkoutSet: Codable, Identifiable, Equatable {
     /// The repetitions of a new set when no earlier set of the exercise gives them.
-    static let defaultReps = 10
+    static let defaultReps = 12
     var id = UUID()
     var reps = WorkoutSet.defaultReps
     var weightKg: Double?
     var difficulty = Difficulty.normal
+    var isWarmup = false
     var status = SetStatus.planned
     var startedAt: Date?
     var completedAt: Date?
@@ -113,7 +114,7 @@ struct WorkoutSet: Codable, Identifiable, Equatable {
     var restSeconds: TimeInterval { rest(at: Date()) }
 
     enum CodingKeys: String, CodingKey {
-        case id, reps, weightKg, difficulty, status, startedAt, completedAt, restEndedAt, interruptedAt
+        case id, reps, weightKg, difficulty, isWarmup, status, startedAt, completedAt, restEndedAt, interruptedAt
         case exertionSeconds, restSeconds
     }
 
@@ -127,12 +128,13 @@ struct WorkoutSet: Codable, Identifiable, Equatable {
         id = try fields.decode(UUID.self, forKey: .id)
         status = try fields.decode(SetStatus.self, forKey: .status)
         if status == .skipped {
-            reps = try fields.decodeIfPresent(Int.self, forKey: .reps) ?? WorkoutSet.defaultReps
+            reps = try fields.decodeIfPresent(Int.self, forKey: .reps) ?? 10
             difficulty = try fields.decodeIfPresent(Difficulty.self, forKey: .difficulty) ?? .normal
         } else {
             reps = try fields.decode(Int.self, forKey: .reps)
             difficulty = try fields.decode(Difficulty.self, forKey: .difficulty)
         }
+        isWarmup = try fields.decodeIfPresent(Bool.self, forKey: .isWarmup) ?? false
         weightKg = try fields.decodeIfPresent(Double.self, forKey: .weightKg)
         startedAt = try fields.decodeIfPresent(Date.self, forKey: .startedAt)
         completedAt = try fields.decodeIfPresent(Date.self, forKey: .completedAt)
@@ -150,6 +152,7 @@ struct WorkoutSet: Codable, Identifiable, Equatable {
             try fields.encode(difficulty, forKey: .difficulty)
         }
         try fields.encode(status, forKey: .status)
+        if isWarmup { try fields.encode(true, forKey: .isWarmup) }
         try fields.encodeIfPresent(startedAt, forKey: .startedAt)
         try fields.encodeIfPresent(completedAt, forKey: .completedAt)
         try fields.encodeIfPresent(restEndedAt, forKey: .restEndedAt)
@@ -164,6 +167,7 @@ struct WorkoutSet: Codable, Identifiable, Equatable {
 }
 
 struct WorkoutExercise: Codable, Identifiable, Equatable {
+    static let warmupSlotCount = 2
     var id = UUID()
     var exerciseID: String
     var startedAt: Date
@@ -175,6 +179,10 @@ struct WorkoutExercise: Codable, Identifiable, Equatable {
         sets.firstIndex { $0.status == .planned || $0.status == .lifting || $0.status == .resting }
     }
     var currentSet: WorkoutSet? { currentSetIndex.map { sets[$0] } }
+
+    func canMarkWarmup(at index: Int) -> Bool {
+        index < Self.warmupSlotCount && (sets[index].status == .planned || sets[index].status == .lifting)
+    }
 
     func timing(at now: Date) -> WorkoutTiming {
         let end = endedAt ?? now
@@ -307,9 +315,14 @@ struct SetReference: Hashable {
     let setID: UUID
 }
 
-struct PreviousPerformance {
+struct ExercisePerformance {
     let heaviest: WorkoutSet?
     let highestReps: WorkoutSet
+}
+
+struct ExerciseHistory {
+    let previous: ExercisePerformance
+    let allTime: ExercisePerformance
 }
 
 struct TrendPoint: Identifiable {

@@ -14,6 +14,7 @@ struct ActiveTrainingView: View {
     @State private var field: SetEntryField?
     @State private var correction: SetCorrection?
     @State private var discardAsked = false
+    @State private var weightRecord: WorkoutSet?
 
     var body: some View {
         PageScaffold(title: nil) { layout in
@@ -23,6 +24,18 @@ struct ActiveTrainingView: View {
                 primaryAction
                 finishWorkoutAction
             }
+        }
+        .overlay(alignment: .top) {
+            if let weightRecord {
+                WeightRecordCelebration(load: weightValue(weightRecord))
+                    .id(weightRecord.id)
+                    .allowsHitTesting(false)
+            }
+        }
+        .task(id: weightRecord?.id) {
+            guard let id = weightRecord?.id else { return }
+            try? await Task.sleep(for: .seconds(3))
+            if !Task.isCancelled && weightRecord?.id == id { weightRecord = nil }
         }
         .toolbar(.visible, for: .navigationBar)
         .navigationTitle(Text(verbatim: L("Workout")))
@@ -73,12 +86,7 @@ struct ActiveTrainingView: View {
     private func exerciseColumns(_ exercise: WorkoutExercise, definition: ExerciseDefinition,
                                  layout: PageLayout) -> some View {
         Columns(wide: layout.twoColumns, spacing: Theme.Space.m) {
-            VStack(alignment: .leading, spacing: Theme.Space.m) {
-                setCard(exercise, definition: definition)
-                if let history = store.previousPerformance(id: exercise.exerciseID) {
-                    WorkoutPreviousCard(performance: history)
-                }
-            }
+            setCard(exercise, definition: definition)
             VStack(alignment: .leading, spacing: Theme.Space.m) {
                 if layout.short {
                     WorkoutPhaseCard(session: session, compact: true)
@@ -147,7 +155,16 @@ struct ActiveTrainingView: View {
                     referenceLabel(reference)
                 }
                 wells(set)
+                warmupChoice(exercise, set: set, index: index)
                 difficultyChoice(set)
+                Hairline()
+                if let history = store.exerciseHistory(id: exercise.exerciseID) {
+                    WorkoutHistoryReference(history: history)
+                } else {
+                    Text(verbatim: L("No previous working sets"))
+                        .font(Theme.Fonts.footnote)
+                        .foregroundStyle(Theme.inkSecondary)
+                }
             }
         }
     }
@@ -187,13 +204,35 @@ struct ActiveTrainingView: View {
         VStack(alignment: .leading, spacing: Theme.Space.s) {
             Eyebrow(L("Difficulty"))
             FlowLayout {
-                ForEach([Difficulty.normal, .easy, .veryHard], id: \.self) { difficulty in
+                ForEach(Difficulty.allCases, id: \.self) { difficulty in
                     Chip(title: TrainingLabels.difficulty(difficulty), selected: set.difficulty == difficulty) {
                         store.setDifficulty(difficulty)
                     }
                     .accessibilityIdentifier("training.difficulty." + difficulty.rawValue)
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func warmupChoice(_ exercise: WorkoutExercise, set: WorkoutSet, index: Int) -> some View {
+        if exercise.canMarkWarmup(at: index) {
+            Toggle(isOn: Binding(get: { set.isWarmup }, set: { store.setWarmup($0) })) {
+                Text(verbatim: L("Warm-up set"))
+                    .font(Theme.Fonts.callout)
+            }
+            .tint(Theme.jade)
+            .frame(minHeight: Theme.Layout.touchTarget)
+            .accessibilityIdentifier("training.warmup")
+        } else if set.isWarmup {
+            Pill(L("Warm-up set"), systemImage: "flame", tint: Theme.inkSecondary)
+        }
+    }
+
+    private func completeSet() {
+        store.completeSet { record in
+            weightRecord = record
+            AccessibilityNotification.Announcement(L("New weight record") + " · " + weightValue(record)).post()
         }
     }
 
@@ -232,7 +271,7 @@ struct ActiveTrainingView: View {
                 }
                 .accessibilityIdentifier("training.startSet")
             case .lifting:
-                PrimaryAction(title: L("Complete set"), icon: "checkmark") { store.completeSet() }
+                PrimaryAction(title: L("Complete set"), icon: "checkmark", action: completeSet)
                     .accessibilityIdentifier("training.completeSet")
             case .resting:
                 if exercise.sets.dropFirst(index + 1).contains(where: { $0.status == .planned }) {

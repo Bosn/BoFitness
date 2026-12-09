@@ -239,7 +239,7 @@ private struct ExerciseSetsCard: View {
             }
             .font(Theme.Fonts.callout)
             .foregroundStyle(Theme.ink)
-            Text(verbatim: timesLine(set))
+            Text(verbatim: set.isWarmup ? L("Warm-up set") + " · " + timesLine(set) : timesLine(set))
                 .font(Theme.Fonts.caption)
                 .foregroundStyle(Theme.inkSecondary)
                 .monospacedDigit()

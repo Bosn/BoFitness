@@ -17,7 +17,7 @@ extension WorkoutStore {
             let old = end < cutoff
             var peaks: [String: WeeklyWidgetPeak] = [:]
             for exercise in session.exercises {
-                for set in exercise.sets where set.status == .completed {
+                for set in exercise.sets where set.status == .completed && !set.isWarmup {
                     guard let kg = set.weightKg, let date = set.completedAt else { continue }
                     let id = exercise.exerciseID
                     if old {

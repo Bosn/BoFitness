@@ -96,3 +96,5 @@ Weight records this week	本周重量新纪录	今週の重量新記録	이번 �
 Copy this workout	复制本次训练	このワークアウトをコピー	이번 운동 복사
 Workout copied	已复制训练数据	ワークアウトをコピーしました	운동 기록을 복사했어요
 Could not copy workout	无法复制训练数据	ワークアウトをコピーできませんでした	운동 기록을 복사할 수 없어요
+Development signing expires soon	开发签名即将到期	開発用署名の有効期限が近づいています	개발 서명 만료 임박
+BoFit expires on %@. Install it again from Xcode to renew signing.	BoFit 的签名将于 %@ 到期。请通过 Xcode 重新安装以续签。	BoFit の署名は %@ に期限切れになります。Xcode から再インストールして更新してください。	BoFit 서명이 %@에 만료됩니다. Xcode에서 다시 설치해 서명을 갱신하세요.

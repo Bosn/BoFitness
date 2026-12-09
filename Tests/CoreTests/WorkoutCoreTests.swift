@@ -164,7 +164,7 @@ final class WorkoutCoreTests: XCTestCase {
         XCTAssertTrue(store.addExercise(id: "barbell-bench-press"))
         XCTAssertEqual(store.active?.currentExercise?.sets.count, 4)
         XCTAssertEqual(store.active?.currentExercise?.referenceWeight, 10)
-        XCTAssertNil(store.previousPerformance(id: "barbell-bench-press"))
+        XCTAssertNil(store.exerciseHistory(id: "barbell-bench-press"))
         XCTAssertTrue(store.frequentWeights(id: "barbell-bench-press").isEmpty)
         clock.advance(20)
         XCTAssertTrue(store.startSet())
@@ -194,7 +194,7 @@ final class WorkoutCoreTests: XCTestCase {
         let session = try XCTUnwrap(store.sessions.first)
         XCTAssertEqual(session.completedSets.count, 2)
         XCTAssertEqual(session.timing(at: clock.date), WorkoutTiming(elapsed: 260, exertion: 90, rest: 140, preparation: 30))
-        let previous = try XCTUnwrap(store.previousPerformance(id: "barbell-bench-press"))
+        let previous = try XCTUnwrap(store.exerciseHistory(id: "barbell-bench-press")).previous
         XCTAssertEqual(previous.heaviest?.weightKg, 25)
         XCTAssertEqual(previous.heaviest?.reps, 6)
         XCTAssertEqual(previous.highestReps.weightKg, 22.5)
@@ -220,7 +220,8 @@ final class WorkoutCoreTests: XCTestCase {
         start(store)
         XCTAssertTrue(store.addExercise(id: "barbell-bench-press"))
         XCTAssertNil(store.active?.currentExercise?.referenceWeight)
-        XCTAssertEqual(store.active?.currentExercise?.currentSet?.weightKg, 25)
+        XCTAssertEqual(store.active?.currentExercise?.currentSet?.weightKg, 22.5)
+        XCTAssertEqual(store.active?.currentExercise?.currentSet?.reps, 14)
     }
 
     func testInterruptedSkippedAndPreparationOnlyExercisesRoundTrip() throws {
@@ -315,13 +316,13 @@ final class WorkoutCoreTests: XCTestCase {
         let summary = store.summary(days: 7, now: clock.date)
         XCTAssertEqual(summary.completedSetCount, 2)
         XCTAssertEqual(summary.setsByMuscle, [.chest: 2])
-        XCTAssertNil(store.previousPerformance(id: "push-up")?.heaviest)
+        XCTAssertNil(store.exerciseHistory(id: "push-up")?.previous.heaviest)
         XCTAssertEqual(store.trend(exerciseID: "push-up", days: 7, now: clock.date).count, 1)
         let target = self.store(at: try folder())
         _ = try target.importData(store.prepareExport(.full).data)
         XCTAssertEqual(target.definition(id: custom.id), custom)
         XCTAssertEqual(target.frequentWeights(id: custom.id), [3.25])
-        XCTAssertEqual(target.previousPerformance(id: custom.id)?.highestReps.reps, 19)
+        XCTAssertEqual(target.exerciseHistory(id: custom.id)?.previous.highestReps.reps, 19)
     }
 
     func testNextSetStartsFromThePreviousResultAndThePlanFollowsTheWorkingSet() throws {
@@ -362,13 +363,13 @@ final class WorkoutCoreTests: XCTestCase {
         XCTAssertEqual(store.active?.currentExercise?.sets.last?.weightKg, 47.5)
         _ = finish(store)
 
-        // The next workout starts the exercise from its most recent recorded set.
+        // The next workout starts the exercise from the previous workout’s first recorded set.
         clock.advance(3_600)
         start(store)
         XCTAssertTrue(store.addExercise(id: "barbell-bench-press"))
         sets = try XCTUnwrap(store.active?.currentExercise?.sets)
-        XCTAssertEqual(sets.map(\.reps), [8, 8, 8, 8])
-        XCTAssertEqual(sets.map(\.weightKg), [47.5, 47.5, 47.5, 47.5])
+        XCTAssertEqual(sets.map(\.reps), [12, 12, 12, 12])
+        XCTAssertEqual(sets.map(\.weightKg), [45, 45, 45, 45])
         XCTAssertTrue(store.addExercise(id: "push-up"))
         XCTAssertEqual(store.active?.currentExercise?.currentSet?.reps, WorkoutSet.defaultReps)
     }
@@ -472,7 +473,7 @@ final class WorkoutCoreTests: XCTestCase {
         XCTAssertTrue(store.correctWeight(nil, of: pushUp))
         XCTAssertEqual(store.sessions.first?.revision, 2)
         XCTAssertEqual(notices, 1)
-        XCTAssertEqual(store.previousPerformance(id: "barbell-bench-press")?.heaviest?.weightKg, 50)
+        XCTAssertEqual(store.exerciseHistory(id: "barbell-bench-press")?.previous.heaviest?.weightKg, 50)
         XCTAssertEqual(try XCTUnwrap(store.sessions.first).timing(at: clock.date), timing)
         XCTAssertFalse(store.correctReps(5, of: SetReference(sessionID: UUID(), exerciseID: bench.id, setID: first.setID)))
         XCTAssertEqual(store.lastError, .invalidAction)
@@ -598,10 +599,13 @@ final class WorkoutCoreTests: XCTestCase {
         XCTAssertTrue(source.startNextSet())
         recordSet(load: 20, reps: 14)
         _ = finish(source)
-        let previous = try XCTUnwrap(source.previousPerformance(id: "machine-chest-press"))
+        let history = try XCTUnwrap(source.exerciseHistory(id: "machine-chest-press"))
+        let previous = history.previous
         XCTAssertEqual(previous.heaviest?.completedAt, heavyTime)
         XCTAssertEqual(previous.highestReps.weightKg, 20)
         XCTAssertEqual(previous.highestReps.reps, 14)
+        XCTAssertEqual(history.allTime.heaviest?.weightKg, 50)
+        XCTAssertEqual(history.allTime.highestReps.reps, 18)
         XCTAssertEqual(source.trend(exerciseID: "machine-chest-press", days: 30, now: clock.date).map { $0.set.weightKg }, [50, 30])
         XCTAssertEqual(source.searchExercises("", muscles: [.chest]).first?.id, "machine-chest-press")
         let target = self.store(at: try folder())
@@ -610,6 +614,75 @@ final class WorkoutCoreTests: XCTestCase {
         let collision = try replaceSession(data) { $0["id"] = UUID().uuidString }
         XCTAssertThrowsError(try target.importData(collision)) { XCTAssertEqual($0 as? WorkoutError, .invalidImport) }
         XCTAssertEqual(target.sessions.count, 2)
+    }
+
+    func testWarmupsStayInTheLogAndOnlyWorkingWeightBreakthroughsCelebrateOnCompletion() throws {
+        let location = try folder()
+        let source = store(at: location)
+        let exercise = "barbell-bench-press"
+        var records: [Double] = []
+        func complete() {
+            clock.advance(10)
+            XCTAssertTrue(source.completeSet { if let kg = $0.weightKg { records.append(kg) } })
+        }
+
+        start(source)
+        XCTAssertTrue(source.addExercise(id: exercise))
+        XCTAssertEqual(source.active?.currentExercise?.currentSet?.reps, 12)
+        XCTAssertTrue(source.setWarmup(true))
+        XCTAssertTrue(source.setWeight(70))
+        XCTAssertTrue(source.setReps(15))
+        XCTAssertTrue(source.startSet())
+        complete()
+        XCTAssertFalse(source.setWarmup(false))
+        source.clearError()
+        XCTAssertTrue(source.startNextSet())
+        XCTAssertFalse(try XCTUnwrap(source.active?.currentExercise?.currentSet).isWarmup)
+        XCTAssertTrue(source.setWarmup(true))
+        XCTAssertTrue(source.setWarmup(false))
+        XCTAssertTrue(source.setWeight(45))
+        XCTAssertTrue(source.setReps(9))
+        XCTAssertTrue(source.setDifficulty(.hard))
+        complete()
+        _ = finish(source)
+        XCTAssertTrue(records.isEmpty)
+
+        clock.advance(60)
+        start(source)
+        XCTAssertTrue(source.addExercise(id: exercise))
+        XCTAssertEqual(source.active?.currentExercise?.currentSet?.weightKg, 70)
+        XCTAssertEqual(source.active?.currentExercise?.currentSet?.reps, 15)
+        XCTAssertEqual(source.exerciseHistory(id: exercise)?.previous.heaviest?.weightKg, 45)
+        XCTAssertEqual(source.exerciseHistory(id: exercise)?.allTime.highestReps.reps, 9)
+        XCTAssertTrue(source.setWarmup(true))
+        XCTAssertTrue(source.setDifficulty(.veryEasy))
+        XCTAssertTrue(source.startSet())
+        complete()
+        XCTAssertTrue(records.isEmpty)
+        XCTAssertTrue(source.startNextSet())
+        XCTAssertTrue(source.setWeight(48))
+        XCTAssertEqual(records, [])
+        complete()
+        XCTAssertEqual(records, [48])
+        XCTAssertTrue(source.startNextSet())
+        XCTAssertFalse(source.setWarmup(true))
+        source.clearError()
+        XCTAssertTrue(source.setReps(16))
+        complete()
+        XCTAssertEqual(records, [48])
+        let latestID = finish(source)
+        let latest = try XCTUnwrap(source.sessions.first)
+        XCTAssertEqual(source.personalBests(in: latest).map { $0.set.weightKg }, [48])
+        XCTAssertEqual(source.trend(exerciseID: exercise, in: source.sessions).map { $0.set.weightKg }, [45, 48])
+        XCTAssertEqual(source.weeklyWidgetData(now: clock.date).workouts.flatMap(\.peaks).map(\.weightKg).sorted(), [45, 48])
+
+        let restored = store(at: location)
+        XCTAssertEqual(restored.sessions.first?.completedSets.map(\.isWarmup), [true, false, false])
+        XCTAssertEqual(restored.sessions.first?.completedSets.first?.difficulty, .veryEasy)
+        let imported = store(at: try folder())
+        XCTAssertEqual(try imported.importData(source.prepareExport(.full).data).inserted, 2)
+        XCTAssertEqual(imported.sessions.first?.completedSets.map(\.isWarmup), [true, false, false])
+        XCTAssertTrue(try source.workoutClipboardText(sessionID: latestID).contains("\"isWarmup\" : true"))
     }
 
     func testInclusiveDateRangeAcrossDSTAndReceipt() throws {
@@ -654,9 +727,20 @@ final class WorkoutCoreTests: XCTestCase {
     func testMigratesOldStoreAfterValidationAndImportsLegacyRecords() throws {
         let url = try folder(), source = store(at: url)
         start(source)
+        XCTAssertTrue(source.addExercise(id: "barbell-bench-press"))
+        XCTAssertTrue(source.setDifficulty(.veryHard))
+        XCTAssertTrue(source.startSet())
+        XCTAssertTrue(source.completeSet())
         _ = finish(source)
         let file = url.appendingPathComponent("library.json")
         var legacy = try object(Data(contentsOf: file))
+        legacy["schemaVersion"] = 2
+        let v2 = try JSONSerialization.data(withJSONObject: legacy)
+        try v2.write(to: file)
+        let upgraded = store(at: url)
+        XCTAssertEqual(upgraded.sessions.first?.completedSets.first?.isWarmup, false)
+        XCTAssertEqual(upgraded.sessions.first?.completedSets.first?.difficulty, .veryHard)
+        XCTAssertEqual(try Data(contentsOf: url.appendingPathComponent("library.v2.backup.json")), v2)
         legacy["schemaVersion"] = 1
         legacy.removeValue(forKey: "documentType")
         let original = try JSONSerialization.data(withJSONObject: legacy)

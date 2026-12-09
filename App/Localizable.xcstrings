@@ -436,6 +436,35 @@
         }
       }
     },
+    "All-time best": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All-time best"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "历史最高"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歴代最高"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "역대 최고"
+          }
+        }
+      }
+    },
     "Appearance": {
       "extractionState": "manual",
       "localizations": {
@@ -606,6 +635,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "BoFit에서 작업을 완료할 수 없습니다"
+          }
+        }
+      }
+    },
+    "BoFit expires on %@. Install it again from Xcode to renew signing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BoFit expires on %@. Install it again from Xcode to renew signing."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BoFit 的签名将于 %@ 到期。请通过 Xcode 重新安装以续签。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BoFit の署名は %@ に期限切れになります。Xcode から再インストールして更新してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BoFit 서명이 %@에 만료됩니다. Xcode에서 다시 설치해 서명을 갱신하세요."
           }
         }
       }
@@ -1621,6 +1679,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "훈련 기록 삭제"
+          }
+        }
+      }
+    },
+    "Development signing expires soon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Development signing expires soon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开发签名即将到期"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開発用署名の有効期限が近づいています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개발 서명 만료 임박"
           }
         }
       }
@@ -2669,6 +2756,35 @@
         }
       }
     },
+    "Hard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "困难"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "きつい"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "힘듦"
+          }
+        }
+      }
+    },
     "Heaviest and highest reps": {
       "extractionState": "manual",
       "localizations": {
@@ -3597,6 +3713,35 @@
         }
       }
     },
+    "No previous working sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No previous working sets"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无正式组记录"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ワーキングセットの記録なし"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "본 세트 기록 없음"
+          }
+        }
+      }
+    },
     "No workout": {
       "extractionState": "manual",
       "localizations": {
@@ -4521,6 +4666,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld세트"
+          }
+        }
+      }
+    },
+    "Set %lld in progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set %lld in progress"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 组进行中"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット %lld を実施中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld번 세트 진행 중"
           }
         }
       }
@@ -5743,6 +5917,35 @@
         }
       }
     },
+    "Very easy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Very easy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "很轻松"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "とても楽"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "매우 쉬움"
+          }
+        }
+      }
+    },
     "Very hard": {
       "extractionState": "manual",
       "localizations": {
@@ -5755,7 +5958,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "很难"
+            "value": "很困难"
           }
         },
         "ja": {
@@ -5768,6 +5971,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "매우 힘듦"
+          }
+        }
+      }
+    },
+    "Warm-up set": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm-up set"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "热身组"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウォームアップセット"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "워밍업 세트"
           }
         }
       }

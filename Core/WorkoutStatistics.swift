@@ -47,11 +47,16 @@ extension WorkoutStore {
         session.exercises.filter { $0.exerciseID == id }.flatMap(\.sets).filter { $0.status == .completed }
     }
 
-    func recentCompletedSet(id: String) -> WorkoutSet? {
-        let all = state.sessions + [active].compactMap { $0 }
-        return all.compactMap { results($0, for: id).last }.max {
-            ($0.completedAt ?? .distantPast) < ($1.completedAt ?? .distantPast)
+    private var priorWorkouts: [WorkoutSession] {
+        guard let active else { return sessions }
+        return sessions.filter { ($0.endedAt ?? $0.startedAt) <= active.startedAt }
+    }
+
+    func previousFirstSet(id: String) -> WorkoutSet? {
+        for session in priorWorkouts {
+            if let first = results(session, for: id).first { return first }
         }
+        return nil
     }
 
     func frequentWeights(id: String) -> [Double] {
@@ -91,12 +96,28 @@ extension WorkoutStore {
         }
     }
 
-    func previousPerformance(id: String) -> PreviousPerformance? {
-        for session in sessions {
-            let sets = results(session, for: id)
-            if let highest = mostReps(sets) { return PreviousPerformance(heaviest: heaviest(sets), highestReps: highest) }
+    func exerciseHistory(id: String) -> ExerciseHistory? {
+        let workingSets = priorWorkouts.map { results($0, for: id).filter { !$0.isWarmup } }
+        guard let previous = workingSets.first(where: { !$0.isEmpty }).flatMap(performance),
+              let allTime = performance(workingSets.flatMap { $0 }) else { return nil }
+        return ExerciseHistory(previous: previous, allTime: allTime)
+    }
+
+    private func performance(_ sets: [WorkoutSet]) -> ExercisePerformance? {
+        guard let highest = mostReps(sets) else { return nil }
+        return ExercisePerformance(heaviest: heaviest(sets), highestReps: highest)
+    }
+
+    /// A breakthrough needs an earlier working weight and must also beat any result already logged today.
+    func breaksWeightRecord(_ set: WorkoutSet, exerciseID: String) -> Bool {
+        guard let active, !set.isWarmup, let kg = set.weightKg else { return false }
+        let earlier = state.sessions.filter { ($0.endedAt ?? $0.startedAt) <= active.startedAt }
+        guard let previous = earlier.lazy.flatMap({ self.results($0, for: exerciseID) })
+                .filter({ !$0.isWarmup }).compactMap(\.weightKg).max(),
+              kg > previous else { return false }
+        return results(active, for: exerciseID).allSatisfy { previous in
+            previous.isWarmup || (previous.weightKg.map { kg > $0 } ?? true)
         }
-        return nil
     }
 
     private func sessions(inLast days: Int, ending now: Date, calendar: Calendar) -> [WorkoutSession] {
@@ -228,8 +249,8 @@ extension WorkoutStore {
         for exercise in session.exercises {
             let id = exercise.exerciseID
             guard seen.insert(id).inserted else { continue }
-            guard let current = bestSet(results(session, for: id)),
-                  let previous = bestSet(earlier.flatMap { results($0, for: id) }),
+            guard let current = bestSet(results(session, for: id).filter { !$0.isWarmup }),
+                  let previous = bestSet(earlier.flatMap { results($0, for: id) }.filter { !$0.isWarmup }),
                   Self.beats(current, previous) else { continue }
             bests.append(PersonalBest(exerciseID: id, set: current, previous: previous))
         }
@@ -242,7 +263,7 @@ extension WorkoutStore {
 
     func trend(exerciseID: String, in workouts: [WorkoutSession]) -> [TrendPoint] {
         let points: [TrendPoint] = workouts.compactMap { session in
-            let sets = results(session, for: exerciseID)
+            let sets = results(session, for: exerciseID).filter { !$0.isWarmup }
             // With unweighted bodyweight sets, retain the real highest-rep result.
             guard let set = heaviest(sets) ?? mostReps(sets) else { return nil }
             return TrendPoint(sessionID: session.id, date: set.completedAt ?? session.startedAt, set: set)

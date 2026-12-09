@@ -1,8 +1,8 @@
 import Foundation
 
 enum WorkoutFormat {
-    static let storeVersion = 2
-    static let exportVersion = 2
+    static let storeVersion = 3
+    static let exportVersion = 3
 
     enum Document: String { case library = "boFitLibrary", archive = "boFitExport" }
     struct Decoded<Value> {
@@ -23,7 +23,7 @@ enum WorkoutFormat {
         if header.schemaVersion == current {
             return Decoded(value: try decoder.decode(type, from: data), originalVersion: header.schemaVersion)
         }
-        // v2 identifies a private library separately from an exchange file.
+        // Older records decode missing warm-up flags as working sets.
         guard var fields = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw WorkoutError.invalidImport
         }

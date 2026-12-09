@@ -26,6 +26,8 @@ enum TrainingLabels {
         switch value {
         case .normal: L("Normal")
         case .easy: L("Easy")
+        case .hard: L("Hard")
+        case .veryEasy: L("Very easy")
         case .veryHard: L("Very hard")
         }
     }

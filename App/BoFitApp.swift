@@ -24,6 +24,7 @@ struct BoFitApp: App {
     var body: some Scene {
         WindowGroup {
             RootTabs()
+                .modifier(ProvisioningReminder())
                 .modifier(WorkoutLiveActivitySync(store: store, language: AppLanguage.resolvedCode))
                 .modifier(WeeklyWidgetSync(store: store, language: language, appearance: appearance))
                 .environmentObject(store)

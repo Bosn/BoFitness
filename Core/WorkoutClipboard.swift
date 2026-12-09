@@ -1,7 +1,7 @@
 import Foundation
 
 private struct ClipboardWorkout: Encodable {
-    let schemaVersion = 1
+    let schemaVersion = 2
     let documentType = "boFitWorkout"
     let status = "completed"
     let weightUnit = "kg"

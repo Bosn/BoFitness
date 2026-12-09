@@ -109,18 +109,13 @@ struct WorkoutSetProgress: View {
     }
 
     private var steps: [SetMeter.Step] {
-        var result: [SetMeter.Step] = []
-        for (offset, item) in exercise.sets.enumerated() {
-            result.append(step(for: item.status, at: offset))
-        }
-        return result
-    }
-
-    private func step(for value: SetStatus, at offset: Int) -> SetMeter.Step {
-        switch value {
-        case .completed: return .completed
-        case .skipped: return .skipped
-        case .planned, .lifting, .resting: return offset == index ? .current : .upcoming
+        exercise.sets.map { item in
+            switch item.status {
+            case .resting, .completed: .completed
+            case .lifting: .current
+            case .planned: .upcoming
+            case .skipped: .skipped
+            }
         }
     }
 
@@ -196,30 +191,33 @@ struct WorkoutEntryWell: View {
     }
 }
 
-/// The previous workout's best sets, each with its real load, repetitions and completion timestamp.
-struct WorkoutPreviousCard: View {
-    let performance: PreviousPerformance
+/// The latest workout and all-time results, each with the load and reps of the actual set.
+struct WorkoutHistoryReference: View {
+    let history: ExerciseHistory
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Card {
-            Eyebrow(L("Previous workout"))
-            Columns(wide: !typeSize.isAccessibilitySize, spacing: Theme.Space.l) {
-                entries
-            }
+        Columns(wide: !typeSize.isAccessibilitySize, spacing: Theme.Space.m) {
+            group(L("Previous workout"), performance: history.previous)
+                .accessibilityIdentifier("training.previousPerformance")
+            group(L("All-time best"), performance: history.allTime)
+                .accessibilityIdentifier("training.allTimePerformance")
         }
     }
 
-    @ViewBuilder
-    private var entries: some View {
-        if performance.heaviest?.id == performance.highestReps.id {
-            entry(L("Heaviest and highest reps"), set: performance.highestReps)
-        } else {
-            if let heavy = performance.heaviest {
-                entry(L("Heaviest set"), set: heavy)
+    private func group(_ title: String, performance: ExercisePerformance) -> some View {
+        VStack(alignment: .leading, spacing: Theme.Space.s) {
+            Eyebrow(title)
+                .accessibilityAddTraits(.isHeader)
+            if performance.heaviest?.id == performance.highestReps.id {
+                entry(L("Heaviest and highest reps"), set: performance.highestReps)
+            } else {
+                if let heavy = performance.heaviest { entry(L("Heaviest set"), set: heavy) }
+                entry(L("Highest reps"), set: performance.highestReps)
             }
-            entry(L("Highest reps"), set: performance.highestReps)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
     }
 
     private func entry(_ label: String, set: WorkoutSet) -> some View {
@@ -228,7 +226,7 @@ struct WorkoutPreviousCard: View {
                 .font(Theme.Fonts.caption)
                 .foregroundStyle(Theme.inkSecondary)
             Text(verbatim: trainingSetText(set))
-                .font(Theme.Fonts.title3)
+                .font(Theme.Fonts.calloutStrong)
                 .monospacedDigit()
             if let date = set.completedAt {
                 Text(verbatim: displayDate(date))
@@ -281,6 +279,11 @@ struct WorkoutSetPlanRow: View {
                 .monospacedDigit()
             if item.completedAt != nil {
                 Text(verbatim: TrainingLabels.difficulty(item.difficulty))
+                    .font(Theme.Fonts.caption)
+                    .foregroundStyle(Theme.inkSecondary)
+            }
+            if item.isWarmup {
+                Text(verbatim: L("Warm-up set"))
                     .font(Theme.Fonts.caption)
                     .foregroundStyle(Theme.inkSecondary)
             }
@@ -415,6 +418,11 @@ struct RecordedSetLine: View {
             Text(verbatim: trainingSetText(item))
                 .fontWeight(.semibold)
                 .monospacedDigit()
+            if item.isWarmup {
+                Text(verbatim: L("Warm-up set"))
+                    .font(Theme.Fonts.caption)
+                    .foregroundStyle(Theme.inkSecondary)
+            }
             Spacer(minLength: Theme.Space.s)
             CorrectionMark()
         }

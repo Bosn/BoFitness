@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+- Show previous-workout and all-time working-set references with the actual loads, reps and completion dates.
+- Start a returning exercise from the first result in its previous workout. Use 12 reps for a movement without results.
+- Fill a completed set's progress segment as soon as rest starts. Pulse the lifting segment between two jade tints.
+- Mark either of the first two sets as a warm-up and keep those results out of performance comparisons.
+- Offer five difficulty choices and celebrate a new working weight record when the set is completed.
+- Show a development-signing reminder when opening the app within 48 hours of the embedded profile's expiration.
+
+[Release specification](docs/specs/0.4.0.md)
+
 ## 0.3.5
 
 - Keep the green training action floating through scrolling, rotation, folding and note editing. Keep Finish workout beside the current phase action.

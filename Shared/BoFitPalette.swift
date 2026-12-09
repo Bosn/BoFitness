@@ -11,6 +11,8 @@ enum Theme {
     static let inkSecondary = adaptive(0x5C625C, 0xA3A9A2)
     static let inkTertiary = adaptive(0x8A908A, 0x717771)
     static let jade = adaptive(0x147566, 0x5EC7AD)
+    static let liftingProgressLight = adaptive(0x9BC5B8, 0x316457)
+    static let liftingProgressDark = adaptive(0x559B88, 0x478F7C)
     static let onAccent = adaptive(0xFFFFFF, 0x0B1A16)
     /// The rest phase and rest time, and nothing else.
     static let rest = adaptive(0x6A5ACD, 0xA99DF2)
@@ -39,6 +41,8 @@ enum Theme {
         static let touchTarget: CGFloat = 44
         static let actionHeight: CGFloat = 52
         static let actionWidth: CGFloat = 560
+        static let setMeterHeight: CGFloat = 8
+        static let recordBurstHeight: CGFloat = 128
     }
 
     /// The tinted background behind a pill, a selected chip or a tinted card.
@@ -53,6 +57,8 @@ enum Theme {
     static func progress(_ reduceMotion: Bool) -> Animation? {
         reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.85)
     }
+
+    static let liftingPulse = Animation.easeInOut(duration: 0.95)
 
     private static func adaptive(_ light: UInt32, _ dark: UInt32, alpha: CGFloat = 1) -> Color {
         Color(uiColor: UIColor { traits in
