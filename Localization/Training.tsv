@@ -25,7 +25,7 @@ Custom	自定义	カスタム	사용자 지정
 Custom combination	自选部位	部位を選ぶ	부위 직접 선택
 Custom exercise	自定义动作	カスタム種目	사용자 지정 종목
 Custom reps	自定义次数	回数を入力	횟수 직접 입력
-Decrease by %@ kg	减少 %@ kg	%@ kg減らす	%@ kg 줄이기
+Decrease by %1$@ %2$@	减少 %1$@ %2$@	%1$@ %2$@減らす	%1$@ %2$@ 줄이기
 Difficulty	难度	きつさ	난이도
 Discard this workout?	要放弃本次训练吗？	このワークアウトを破棄しますか？	이 운동 기록을 버릴까요?
 Discard workout	放弃本次训练	ワークアウトを破棄	운동 기록 버리기
@@ -54,7 +54,7 @@ Heaviest set	最重的一组	最大重量のセット	최고 중량 세트
 Highest reps	次数最多的一组	最多回数のセット	최다 횟수 세트
 How did your workout go?	今天这次练得怎么样？	今日のトレーニングはどうでしたか？	오늘 운동은 어땠나요?
 How do you feel?	今天训练前感觉怎么样？	今の調子はどうですか？	지금 컨디션은 어떤가요?
-Increase by %@ kg	增加 %@ kg	%@ kg増やす	%@ kg 늘리기
+Increase by %1$@ %2$@	增加 %1$@ %2$@	%1$@ %2$@増やす	%1$@ %2$@ 늘리기
 It has rested the longest of your recent combinations.	在你最近练过的组合里，它休息得最久。	最近の組み合わせの中で、最も長く休ませています。	최근 조합 중 가장 오래 쉬었습니다.
 Its sets and timing will not be saved. This cannot be undone.	本次训练的组数和计时都不会保存，且无法撤销。	セットと時間の記録は保存されません。この操作は取り消せません。	세트와 시간 기록이 저장되지 않습니다. 이 작업은 되돌릴 수 없습니다.
 Last trained %@.	上次训练：%@。	前回：%@。	마지막 운동: %@.
@@ -124,3 +124,4 @@ No previous working sets	暂无正式组记录	ワーキングセットの記録
 Set %lld in progress	第 %lld 组进行中	セット %lld を実施中	%lld번 세트 진행 중
 Very easy	很轻松	とても楽	매우 쉬움
 Warm-up set	热身组	ウォームアップセット	워밍업 세트
+Enter a weight in lb.	请以磅输入有效重量。	重量をポンドで入力してください。	중량을 파운드 단위로 입력하세요.

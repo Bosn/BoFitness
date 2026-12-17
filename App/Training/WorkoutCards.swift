@@ -193,6 +193,7 @@ struct WorkoutEntryWell: View {
 
 /// The latest workout and all-time results, each with the load and reps of the actual set.
 struct WorkoutHistoryReference: View {
+    @Environment(\.weightUnit) private var unit
     let history: ExerciseHistory
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -225,7 +226,7 @@ struct WorkoutHistoryReference: View {
             Text(verbatim: label)
                 .font(Theme.Fonts.caption)
                 .foregroundStyle(Theme.inkSecondary)
-            Text(verbatim: trainingSetText(set))
+            Text(verbatim: unit.result(set))
                 .font(Theme.Fonts.calloutStrong)
                 .monospacedDigit()
             if let date = set.completedAt {
@@ -242,6 +243,7 @@ struct WorkoutHistoryReference: View {
 /// One row of the set plan: its number, its result and its status in words and as a symbol. An editable row
 /// marks that its result can be corrected.
 struct WorkoutSetPlanRow: View {
+    @Environment(\.weightUnit) private var unit
     let number: Int
     let item: WorkoutSet
     let current: Bool
@@ -274,7 +276,7 @@ struct WorkoutSetPlanRow: View {
 
     private var result: some View {
         VStack(alignment: .leading, spacing: Theme.Space.xs / 2) {
-            Text(verbatim: trainingSetText(item))
+            Text(verbatim: unit.result(item))
                 .font(Theme.Fonts.callout.weight(.medium))
                 .monospacedDigit()
             if item.completedAt != nil {
@@ -408,6 +410,7 @@ struct CorrectionMark: View {
 
 /// One completed set in a compact line: its number, its result and the correction mark.
 struct RecordedSetLine: View {
+    @Environment(\.weightUnit) private var unit
     let number: Int
     let item: WorkoutSet
 
@@ -415,7 +418,7 @@ struct RecordedSetLine: View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
             Text(verbatim: String(format: L("Set %lld"), Int64(number)))
                 .foregroundStyle(Theme.inkSecondary)
-            Text(verbatim: trainingSetText(item))
+            Text(verbatim: unit.result(item))
                 .fontWeight(.semibold)
                 .monospacedDigit()
             if item.isWarmup {

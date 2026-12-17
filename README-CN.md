@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-BoFit 是一款离线使用的 iPhone 力量训练记录工具。它能记住上次的重量和次数，也能分别统计准备、发力和组间休息的时间。无需注册账号，训练记录保存在手机上，由你决定何时分享。
+BoFit 是一款离线使用的 iPhone 力量训练记录工具。它能记住上次的重量和次数，也能分别统计准备、发力和组间休息的时间。无需注册账号，训练记录保存在手机上，当前动作可同步到配对的 Apple Watch。
 
 ## 用 BoFit 记录一次训练
 
@@ -37,11 +37,16 @@ open BoFit.xcodeproj
 
 **安装到自己的 iPhone**
 
-1. 打开 **Xcode → Settings → Apple Accounts**，添加自己的 Apple 账户。在左侧项目导航中点选蓝色的 **BoFit** 工程，分别为 **BoFit** 和 **BoFitActivity** 两个目标打开 **Signing & Capabilities**，勾选 **Automatically manage signing** 并选中同一个开发团队。
+1. 打开 **Xcode → Settings → Apple Accounts**，添加自己的 Apple 账户。在左侧项目导航中点选蓝色的 **BoFit** 工程，分别为 **BoFit**、**BoFitActivity** 和 **BoFitWatch** 三个目标打开 **Signing & Capabilities**，勾选 **Automatically manage signing** 并选中同一个开发团队。
 2. 将 iPhone 连接到 Mac 并解锁，按提示信任这台电脑，在 Xcode 中选择这台 iPhone 作为运行目标。如果系统提示开启开发者模式，在手机「设置 → 隐私与安全性 → 开发者模式」中启用，重启并解锁后确认。
 3. 在 Xcode 中按 **⌘R** 安装并启动 BoFit。签名标识符、个人团队签名续期和保留数据更新的方法见[真机安装指南](docs/INSTALL_ON_IPHONE.md)。
 
-界面支持简体中文、英语、日语和韩语，可在「设置」中选择语言及外观。
+**使用 Apple Watch**
+
+在 iPhone 上开始训练、选择动作后，打开配对手表上的 BoFit。点「完成本组」开始组间休息，再点「开始下一组」继续。点重量或次数后，转动数码表冠调整，再点「完成」保存。向下滚动可结束训练或关闭新纪录语音播报。手表暂时断连时会保留当前动作和待同步的操作，重连后如有冲突则以手机记录为准。
+
+
+界面支持简体中文、英语、日语和韩语，可在「设置」中选择语言、外观和重量单位。换器械时也可以在重量输入框上方切换千克（kg）和磅（lb）。导出的数据统一使用千克。
 
 首次打开 BoFit 后，长按主屏幕，选择「编辑 → 添加小组件」，搜索 **BoFit** 并添加小号或中号的「每周训练」组件。它会显示从周一开始的训练次数、总时长和训练日，点按即可在「分析」中查看当周详情。
 
@@ -56,6 +61,8 @@ python3 scripts/changelog.py --check
 ./scripts/ci/build.sh .build/build.log
 ./scripts/ci/ui-tests.sh .build/shots
 ```
+
+在 Xcode 中选择 **BoFitWatch** 方案和手表模拟器，按 **⌘U** 可测试表冠、完成本组、开始下一组和结束训练。
 
 界面测试会用虚构数据生成截图，输出到 `.build/shots/tour/`。可设置 `BOFIT_SIMULATOR_UDID` 指定测试模拟器。模拟器启用简体拼音软键盘后，设置 `BOFIT_TEST_PINYIN=1` 即可测试实际按键和选词。修改翻译后，运行 `python3 scripts/check_localizations.py --write` 重新生成字符串目录。
 

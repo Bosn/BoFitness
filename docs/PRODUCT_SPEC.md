@@ -1,6 +1,14 @@
-# BoFit 0.3.5 — Current product specification
+# BoFit 0.5.0 — Current product specification
 
-BoFit is an offline iPhone strength log. The user records individual sets and the intervals spent preparing, lifting and resting. Apple Watch handles cardio independently. No account or network service is required.
+BoFit is an offline iPhone strength log. The user records individual sets and the intervals spent preparing, lifting and resting. An optional Apple Watch companion controls the current strength exercise. No account or network service is required.
+
+## Apple Watch
+
+Start the workout and choose each exercise on iPhone. Open BoFit on the paired watch to see the exercise, phase, set number, elapsed time, load and reps. Use the primary button to start, complete, start the next set or close the last set. Rest starts at completion and ends only on the next action. Finish workout requires confirmation and opens the usual summary on iPhone. An unfinished lift is skipped.
+
+Tap a load or rep value and turn the Digital Crown or use the step buttons. Confirm once to save. Each step changes the load by 0.1 kg in either display unit or the count by one, with at least one repetition. The watch follows the phone language and unit. Each new working weight record on the active watch triggers the shared fireworks, a success haptic and optional spoken weight. With Reduce Motion the trophy remains visible without particles.
+
+The phone keeps the authoritative log. Both devices derive elapsed time from phase timestamps. After the initial sync the watch can operate on the current exercise offline, queue changes locally and retry on reconnect. Conflicting phone changes take precedence and the watch explains when it discards outdated input. See the [companion specification](specs/0.5.0.md) for acceptance and persistence details.
 
 ## Before and after a workout
 
@@ -18,8 +26,9 @@ For each exercise in a finished workout, compare its best completed working set 
 
 - Offer chest and triceps, back and biceps, legs, shoulders and custom muscle combinations. Prioritize recent combinations, drawn from the workouts in the library. Choosing an exercise and setting up equipment counts as preparation.
 - Search a bundled catalog by Chinese or English name, equipment label, alias or partial input. Prioritize previously completed movements matching today's muscles. Allow custom exercises. Use one identity across translations.
-- Start each exercise with four planned sets. Reps offer 6, 8, 10, 12, 14, 16, 18 and custom positive integers. Accept signed decimal kg for any exercise. Record assistance as a negative load, such as −47 kg for an assisted pull-up. Dumbbells use weight per dumbbell, barbells include the bar, machines use display weight, and bodyweight exercises can omit load. Offer Normal, Easy, Hard, Very easy and Very hard difficulty. A new set starts at Normal.
-- The weight editor opens with fixed steps of −1, −0.5, +0.5 and +1 kg before the larger −5, −2.5, +2.5 and +5 kg steps. Steps apply to the field, use zero for an empty working load and can cross zero. Tap the field or the sign button for the decimal keyboard.
+- Start each exercise with four planned sets. Reps offer 6, 8, 10, 12, 14, 16, 18 and custom positive integers. Accept signed decimal kg or lb for any exercise. Record assistance as a negative load, such as −47 kg for an assisted pull-up. Dumbbells use weight per dumbbell, barbells include the bar, machines use display weight, and bodyweight exercises can omit load. Offer Normal, Easy, Hard, Very easy and Very hard difficulty. A new set starts at Normal.
+- Settings and both weight editors share a device preference for kg (default) or lb. Switching converts the visible draft without changing its underlying load or committing a correction. Use the selected unit for references, quick adjustments, frequent loads, sets, records, charts, accessibility and the weekly widget. Store, compare, copy and transfer kilograms at full precision using 1 lb = 0.45359237 kg. Unit changes never revise workouts.
+- The weight editor opens with fixed steps of −1, −0.5, +0.5 and +1 before the larger −5, −2.5, +2.5 and +5 steps in the selected unit. Steps apply to the field, use zero for an empty working load and can cross zero. Tap the field or the sign button for the decimal keyboard.
 - Show up to five distinct numeric loads from completed sets of this exercise, ordered by frequency, most recent use, then weight. Include completed sets from the current workout. Tapping a frequently used weight saves it and closes the editor. For a catalog exercise without history, randomly choose one editable, labeled reference from a bundled AI-assisted list. Custom exercises without reference values start blank. Prefill a new exercise entry with the load and repetitions of the first completed set of that movement in the most recent finished workout that contains a result. Use that first set even when it was a warm-up. If the exercise has results only in the current workout, use the most recent completed result there. Planned sets after the working set follow its weight and repetitions, and the next set starts from the actual result of the previous one. A change to the working set never alters a completed set. Use 12 repetitions when there is no earlier result.
 - Start first set begins exertion. Only Complete set ends exertion and starts rest. Opening or changing the working set's weight, repetitions or difficulty never changes the phase or any timestamp, whether the set is planned, lifting or resting. Start next set accepts the result, ends rest and starts lifting.
 - Under the set position, show one segment per set and a hint for the current phase. A finished lifting interval fills its segment as soon as rest starts. Planned segments stay pale. The lifting segment pulses between two intermediate fills, or uses a steady fill with Reduce Motion. Announce the completed count and the lifting set through accessibility.
@@ -28,7 +37,7 @@ For each exercise in a finished workout, compare its best completed working set 
 - The workout's toolbar offers Discard workout in an overflow menu. After confirmation, nothing of the workout in progress is saved, the pre-workout form is empty, the Live Activity ends and no record appears in history. A discard does not change the export ledger.
 - The first two slots each have a Warm-up set switch while planned or lifting. Keep warm-up results and their timing in the training log, totals and exports. Use working sets for performance references, personal bests, trends and weekly widget weight records.
 - In each working-set card, show the most recent finished workout with working results and the all-time results from finished workouts. For both scopes, show the heaviest working set, using reps to break load ties, and the highest-rep working set, using load to break rep ties. Use recency after both metrics and show the actual pair and completion time. Merge the two labels when one set holds both. When a scope has no recorded load, show its highest-rep set.
-- When Complete set starts rest, celebrate a working set that strictly exceeds an earlier recorded numeric working weight for the same movement and any weight logged earlier in the current workout. Show an ember notice and a brief firework animation. With Reduce Motion, show the notice and announce the record without fireworks. Edits during rest or in History update saved results without replaying the effect.
+- When Complete set starts rest, compare against every earlier numeric working result for this movement, including earlier completed sets in this workout. The first numeric result establishes the baseline. Every strict increase above the maximum starts a fresh full-screen firework animation and ember notice. With Reduce Motion, show the notice and announce the record without fireworks. Edits during rest or in History update saved results without replaying the effect.
 
 ## Development signing reminder
 
@@ -42,7 +51,7 @@ Pin the green action for the current training step to the bottom safe area, outs
 
 Stack active controls, history and sets in narrow workout layouts and use adjacent panes when wide. Stack Insights totals, trend and detail when narrow. In a wide layout put workout detail alongside a larger trend pane. Let form choices wrap, make notes scrollable and put completed totals beside reflection when space permits.
 
-The analysis tab is named Insights in English. Its default range is 30 days, with 7 and 90 days available. Show workout count, completed sets and elapsed time. Draw a bar for each calendar day of the range with the completed sets of the workouts that started on that day, and state the number of days with at least one workout. Show exertion, rest and preparation as a divided bar and sets by primary muscle as meters. Exercise trends show the heaviest working set per workout with reps and difficulty. With two or more points, state the change from the first to the last point of the range in kg or reps, with the date of the first point. List the six most recent points and offer the rest on request. Selecting a session reveals its sets, timing, both reflections and its personal bests.
+The analysis tab is named Insights in English. Its default range is 30 days, with 7 and 90 days available. Show workout count, completed sets and elapsed time. Draw a bar for each calendar day of the range with the completed sets of the workouts that started on that day, and state the number of days with at least one workout. Show exertion, rest and preparation as a divided bar and sets by primary muscle as meters. Exercise trends show the heaviest working set per workout with reps and difficulty. With two or more points, state the change from the first to the last point of the range in the selected weight unit or reps, with the date of the first point. List the six most recent points and offer the rest on request. Selecting a session reveals its sets, timing, both reflections and its personal bests.
 
 ## Local data and settings
 
@@ -82,6 +91,9 @@ The local library and public archive have independent format versions and docume
 18. Set the first set to 45 kg × 12 and complete it. The next set starts at 45 kg × 12, and the later planned sets show the same values.
 19. Correct a completed set to 8 repetitions while the next set rests: the rest clock keeps running and the working set keeps its values. Correct a set of a finished workout in History: the details, bests and Insights show the new value and the workout's duration is unchanged.
 20. On both Duo displays in portrait and both landscapes, scroll Train, an active workout and its summary. Start workout, the current set action, Finish workout and summary Done remain reachable without scrolling back. Type into a workout note and reach the pinned action above the keyboard.
+
+21. Enter 100 lb, confirm and reopen in kg. The display shows 45.36 kg. Switch back to lb and verify 100 lb and a saved value of 45.359237 kg. Reload and check that the same preference applies to the chart and previous sets.
+22. With a 55 kg working maximum, complete 60, 65 and 65 kg. Verify a new full-screen burst for each increase and none for the tie. The next action remains tappable throughout.
 
 ## Interface family
 

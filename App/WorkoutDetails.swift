@@ -161,6 +161,7 @@ private struct ReflectionsCard: View {
 
 /// One exercise of a workout and each of its completed sets, marking a new best. A set opens its corrections.
 private struct ExerciseSetsCard: View {
+    @Environment(\.weightUnit) private var unit
     @EnvironmentObject private var store: WorkoutStore
     let sessionID: UUID
     let exercise: WorkoutExercise
@@ -225,7 +226,7 @@ private struct ExerciseSetsCard: View {
             HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
                 Text(verbatim: String(format: L("Set %lld"), Int64(number)))
                     .foregroundStyle(Theme.inkSecondary)
-                Text(verbatim: trainingSetText(set))
+                Text(verbatim: unit.result(set))
                     .fontWeight(.semibold)
                     .monospacedDigit()
                 if bestSetIDs.contains(set.id) {
@@ -258,6 +259,7 @@ private struct ExerciseSetsCard: View {
 /// The new personal bests of a finished workout, each with the earlier set it beat and that set's date.
 /// Draws nothing when the workout set no new best.
 struct PersonalBestsCard: View {
+    @Environment(\.weightUnit) private var unit
     @EnvironmentObject private var store: WorkoutStore
     private let session: WorkoutSession
 
@@ -289,7 +291,7 @@ struct PersonalBestsCard: View {
                 .font(Theme.Fonts.title3)
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: trainingSetText(best.set))
+            Text(verbatim: unit.result(best.set))
                 .font(Theme.Fonts.calloutStrong)
                 .foregroundStyle(Theme.ink)
                 .monospacedDigit()
@@ -307,7 +309,7 @@ struct PersonalBestsCard: View {
     }
 
     private func previousLine(_ best: PersonalBest) -> String {
-        var evidence = trainingSetText(best.previous)
+        var evidence = unit.result(best.previous)
         if let date = best.previous.completedAt {
             evidence += " · " + displayDate(date, includeTime: false)
         }

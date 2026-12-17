@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0
+
+- Control an active exercise on Apple Watch. Follow rest time, complete sets, start the next set and finish the workout. Adjust load by 0.1 kg or reps by one with the Digital Crown.
+- Keep working during a temporary disconnection. The watch saves pending actions with their timestamps. The iPhone resolves conflicts and stores the final log.
+- Celebrate successive weight records on the watch with fireworks, a success haptic and optional spoken weight.
+
+[Release specification](docs/specs/0.5.0.md)
+
+## 0.4.1
+
+- Switch between kilograms and pounds in Settings or the weight editor. Training, History, Insights and the weekly widget use the same unit. Files and clipboard data keep kilograms.
+- Each successive working weight record starts fresh full-screen fireworks. The trophy and announcement remain available with Reduce Motion.
+
+[Release specification](docs/specs/0.4.1.md)
+
 ## 0.4.0
 
 - Show previous-workout and all-time working-set references with the actual loads, reps and completion dates.

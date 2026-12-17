@@ -4,6 +4,8 @@ import Foundation
 struct WorkoutLibrary: Codable {
     var schemaVersion = WorkoutFormat.storeVersion
     var documentType = WorkoutFormat.Document.library.rawValue
+    var watchVersion = 0
+    var watchReceipt: UUID?
     var pre = PreWorkout()
     var active: WorkoutSession?
     var sessions: [WorkoutSession] = []
@@ -17,6 +19,8 @@ struct WorkoutLibrary: Codable {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         schemaVersion = try fields.decode(Int.self, forKey: .schemaVersion)
         documentType = try fields.decode(String.self, forKey: .documentType)
+        watchVersion = try fields.decodeIfPresent(Int.self, forKey: .watchVersion) ?? 0
+        watchReceipt = try fields.decodeIfPresent(UUID.self, forKey: .watchReceipt)
         pre = try fields.decodeIfPresent(PreWorkout.self, forKey: .pre) ?? PreWorkout()
         active = try fields.decodeIfPresent(WorkoutSession.self, forKey: .active)
         sessions = try fields.decode([WorkoutSession].self, forKey: .sessions)
@@ -60,6 +64,7 @@ enum WorkoutJSON {
 final class WorkoutStore: ObservableObject {
     @Published private(set) var lastError: WorkoutError?
     @Published private(set) var state = WorkoutLibrary()
+    private(set) var latestRecord: WorkoutSet?
     let finishedWorkoutsDidChange = PassthroughSubject<Void, Never>()
     private let file: URL
     private(set) var unreadable = false
@@ -125,11 +130,24 @@ final class WorkoutStore: ObservableObject {
         guard !unreadable else { throw WorkoutError.storage }
         var next = state
         try update(&next)
+        if next.active != state.active || next.watchReceipt != state.watchReceipt {
+            guard state.watchVersion < Int.max else { throw WorkoutError.invalidAction }
+            next.watchVersion = state.watchVersion + 1
+            if next.watchReceipt == state.watchReceipt { next.watchReceipt = nil }
+        }
         do {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try WorkoutJSON.encoder().encode(next).write(to: file, options: .atomic)
         } catch { throw WorkoutError.storage }
+        let previous = active?.currentExercise?.currentSet
         state = next
+        if let exercise = active?.currentExercise, let set = exercise.currentSet,
+           set.status == .resting, previous?.status != .resting || previous?.id != set.id,
+           breaksWeightRecord(set, exerciseID: exercise.exerciseID) {
+            latestRecord = set
+        } else if active?.currentExercise?.currentSet != previous {
+            latestRecord = nil
+        }
     }
 
     @discardableResult func change(_ update: (inout WorkoutLibrary) throws -> Void) -> Bool {
@@ -197,66 +215,30 @@ final class WorkoutStore: ObservableObject {
         }
     }
 
-    @discardableResult func startSet() -> Bool {
-        editExercise { exercise, _, now in
-            guard let index = exercise.currentSetIndex, exercise.sets[index].status == .planned else {
-                throw WorkoutError.invalidAction
-            }
-            exercise.sets[index].status = .lifting
-            exercise.sets[index].startedAt = now
+    private func setAction(_ action: WristAction) -> Bool {
+        editExercise { exercise, definition, now in
+            try exercise.applySetAction(action, at: now, bodyweight: definition.convention == .bodyweight)
         }
     }
 
-    /// Ends the lifting of the working set and starts its rest. Only this action starts rest.
+    @discardableResult func startSet() -> Bool { setAction(.start) }
+
     @discardableResult func completeSet(onWeightRecord: ((WorkoutSet) -> Void)? = nil) -> Bool {
-        let saved = editExercise { exercise, _, now in
-            guard let i = exercise.currentSetIndex, exercise.sets[i].status == .lifting else {
-                throw WorkoutError.invalidAction
-            }
-            exercise.sets[i].completedAt = now
-            exercise.sets[i].status = .resting
-        }
-        if saved, let onWeightRecord, let exercise = active?.currentExercise, let set = exercise.currentSet,
-           breaksWeightRecord(set, exerciseID: exercise.exerciseID) {
-            onWeightRecord(set)
-        }
+        let saved = setAction(.complete)
+        if saved, let latestRecord { onWeightRecord?(latestRecord) }
         return saved
     }
 
-    // Editing the working set never changes its status or its timestamps. The planned sets after it have no
-    // values of their own yet, so they follow its weight and repetitions.
-    private func editSet(_ edit: (inout WorkoutSet) throws -> Void) -> Bool {
-        editExercise { exercise, _, _ in
-            guard let i = exercise.currentSetIndex else { throw WorkoutError.invalidAction }
-            try edit(&exercise.sets[i])
-            Self.carryForward(&exercise, from: i)
-        }
-    }
-
-    private static func carryForward(_ exercise: inout WorkoutExercise, from index: Int) {
-        let source = exercise.sets[index]
-        for j in exercise.sets.indices where j > index && exercise.sets[j].status == .planned {
-            exercise.sets[j].weightKg = source.weightKg
-            exercise.sets[j].reps = source.reps
-        }
-    }
-
-    @discardableResult func setWeight(_ kg: Double?) -> Bool {
-        editSet { set in
-            if let kg, !kg.isFinite { throw WorkoutError.invalidSet }
-            set.weightKg = kg
-        }
-    }
-
-    @discardableResult func setReps(_ reps: Int) -> Bool {
-        editSet { set in
-            guard reps > 0 else { throw WorkoutError.invalidSet }
-            set.reps = reps
-        }
-    }
+    @discardableResult func setWeight(_ kg: Double?) -> Bool { setAction(.weight(kg)) }
+    @discardableResult func setReps(_ reps: Int) -> Bool { setAction(.reps(reps)) }
+    @discardableResult func startNextSet() -> Bool { setAction(.next) }
 
     @discardableResult func setDifficulty(_ difficulty: Difficulty) -> Bool {
-        editSet { $0.difficulty = difficulty }
+        editExercise { exercise, _, _ in
+            guard let i = exercise.currentSetIndex else { throw WorkoutError.invalidAction }
+            exercise.sets[i].difficulty = difficulty
+            exercise.carryForward(from: i)
+        }
     }
 
     @discardableResult func setWarmup(_ isWarmup: Bool) -> Bool {
@@ -265,23 +247,6 @@ final class WorkoutStore: ObservableObject {
                 throw WorkoutError.invalidAction
             }
             exercise.sets[index].isWarmup = isWarmup
-        }
-    }
-
-    @discardableResult func startNextSet() -> Bool {
-        editExercise { exercise, def, now in
-            guard let i = exercise.currentSetIndex, exercise.sets[i].status == .resting,
-                  let next = exercise.sets.indices.first(where: { $0 > i && exercise.sets[$0].status == .planned }) else {
-                throw WorkoutError.invalidAction
-            }
-            let result = exercise.sets[i]
-            guard Self.hasResult(result, def) else { throw WorkoutError.invalidSet }
-            exercise.sets[i].status = .completed
-            exercise.sets[i].restEndedAt = now
-            exercise.sets[next].weightKg = result.weightKg
-            exercise.sets[next].reps = result.reps
-            exercise.sets[next].status = .lifting
-            exercise.sets[next].startedAt = now
         }
     }
 
@@ -395,6 +360,46 @@ final class WorkoutStore: ObservableObject {
             guard session.currentExercise != nil else { throw WorkoutError.invalidAction }
             try closeExercise(&session, at: now)
         }
+    }
+
+    /// Apply only operations based on this phone's current state. Commit the
+    /// receipt with the workout so a delayed duplicate cannot advance twice.
+    func receiveWatch(_ batch: WristBatch) throws {
+        guard let session = active, session.id == batch.sessionID,
+              let commands = batch.remaining(version: state.watchVersion, receipt: state.watchReceipt),
+              let last = commands.last else { return }
+        let received = clock()
+        try save { library in
+            var workout = session
+            for command in commands {
+                guard workout.endedAt == nil, command.setID == workout.currentExercise?.currentSet?.id,
+                      command.at.timeIntervalSince1970.isFinite else { throw WorkoutError.invalidAction }
+                let normalized = Date(timeIntervalSince1970: floor(command.at.timeIntervalSince1970 * 1000) / 1000)
+                let now = max(workout.latestBoundary, min(normalized, received))
+                switch command.action {
+                case .finishWorkout:
+                    try closeExercise(&workout, at: now)
+                    workout.endedAt = now
+                case .finishExercise:
+                    guard workout.currentExercise != nil else { throw WorkoutError.invalidAction }
+                    try closeExercise(&workout, at: now)
+                default:
+                    guard let current = workout.currentExercise, let definition = definition(id: current.exerciseID)
+                    else { throw WorkoutError.invalidAction }
+                    try workout.exercises[workout.exercises.count - 1].applySetAction(
+                        command.action, at: now, bodyweight: definition.convention == .bodyweight)
+                }
+            }
+            library.watchReceipt = last.id
+            if workout.endedAt != nil {
+                library.sessions.append(workout)
+                library.active = nil
+                library.pendingReflectionID = workout.id
+            } else {
+                library.active = workout
+            }
+        }
+        if active == nil { finishedWorkoutsDidChange.send() }
     }
 
     @discardableResult func finishWorkout() -> Bool {

@@ -86,7 +86,7 @@ This removes its sets, timing and notes from this iPhone. This cannot be undone.
 This workout has not been exported.	这次训练还没有导出过。	このトレーニング記録はまだ書き出していません。	이 훈련 기록은 아직 내보내지 않았습니다.
 About	关于	このアプリについて	정보
 Version	版本	バージョン	버전
-BoFit works offline. Your workouts stay on this iPhone until you export them.	BoFit 可离线使用。导出之前，训练记录只保存在这台 iPhone 上。	BoFitはオフラインで動作します。書き出すまで、トレーニング記録はこのiPhoneにのみ保存されます。	BoFit은 오프라인으로 작동합니다. 내보내기 전까지 훈련 기록은 이 iPhone에만 저장됩니다.
+BoFit works offline. This iPhone stores your log and shares the current exercise with your paired Apple Watch.	BoFit 可离线使用。训练记录保存在这台 iPhone 上，当前动作会同步到配对的 Apple Watch。	BoFitはオフラインで使えます。記録はこのiPhoneに保存され、現在の種目はペアリングしたApple Watchと同期されます。	BoFit은 오프라인으로 사용할 수 있습니다. 기록은 이 iPhone에 저장되며 현재 종목은 페어링된 Apple Watch와 동기화됩니다.
 New bests	新纪录	自己ベスト更新	새 최고 기록
 New best	新纪录	自己ベスト	최고 기록 갱신
 Previous best: %@	此前最佳：%@	これまでのベスト：%@	이전 최고 기록: %@
@@ -98,3 +98,7 @@ Workout copied	已复制训练数据	ワークアウトをコピーしました	
 Could not copy workout	无法复制训练数据	ワークアウトをコピーできませんでした	운동 기록을 복사할 수 없어요
 Development signing expires soon	开发签名即将到期	開発用署名の有効期限が近づいています	개발 서명 만료 임박
 BoFit expires on %@. Install it again from Xcode to renew signing.	BoFit 的签名将于 %@ 到期。请通过 Xcode 重新安装以续签。	BoFit の署名は %@ に期限切れになります。Xcode から再インストールして更新してください。	BoFit 서명이 %@에 만료됩니다. Xcode에서 다시 설치해 서명을 갱신하세요.
+Weight unit	重量单位	重量の単位	중량 단위
+Kilograms (kg)	千克（kg）	キログラム（kg）	킬로그램(kg)
+Pounds (lb)	磅（lb）	ポンド（lb）	파운드(lb)
+Weight (lb)	重量（lb）	重量（lb）	중량(lb)

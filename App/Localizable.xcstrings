@@ -59,6 +59,35 @@
         }
       }
     },
+    "%1$@, %2$@ to %3$@ pounds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@ to %3$@ pounds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@，从 %2$@ 增至 %3$@ 磅"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@ポンドから%3$@ポンドに更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@파운드에서 %3$@파운드로 향상"
+          }
+        }
+      }
+    },
     "%lld days": {
       "extractionState": "manual",
       "localizations": {
@@ -668,31 +697,31 @@
         }
       }
     },
-    "BoFit works offline. Your workouts stay on this iPhone until you export them.": {
+    "BoFit works offline. This iPhone stores your log and shares the current exercise with your paired Apple Watch.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "BoFit works offline. Your workouts stay on this iPhone until you export them."
+            "value": "BoFit works offline. This iPhone stores your log and shares the current exercise with your paired Apple Watch."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "BoFit 可离线使用。导出之前，训练记录只保存在这台 iPhone 上。"
+            "value": "BoFit 可离线使用。训练记录保存在这台 iPhone 上，当前动作会同步到配对的 Apple Watch。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "BoFitはオフラインで動作します。書き出すまで、トレーニング記録はこのiPhoneにのみ保存されます。"
+            "value": "BoFitはオフラインで使えます。記録はこのiPhoneに保存され、現在の種目はペアリングしたApple Watchと同期されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "BoFit은 오프라인으로 작동합니다. 내보내기 전까지 훈련 기록은 이 iPhone에만 저장됩니다."
+            "value": "BoFit은 오프라인으로 사용할 수 있습니다. 기록은 이 iPhone에 저장되며 현재 종목은 페어링된 Apple Watch와 동기화됩니다."
           }
         }
       }
@@ -1567,31 +1596,31 @@
         }
       }
     },
-    "Decrease by %@ kg": {
+    "Decrease by %1$@ %2$@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Decrease by %@ kg"
+            "value": "Decrease by %1$@ %2$@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "减少 %@ kg"
+            "value": "减少 %1$@ %2$@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ kg減らす"
+            "value": "%1$@ %2$@減らす"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ kg 줄이기"
+            "value": "%1$@ %2$@ 줄이기"
           }
         }
       }
@@ -2027,6 +2056,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "중량을 kg 단위로 입력하세요."
+          }
+        }
+      }
+    },
+    "Enter a weight in lb.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a weight in lb."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请以磅输入有效重量。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量をポンドで入力してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중량을 파운드 단위로 입력하세요."
           }
         }
       }
@@ -3075,31 +3133,31 @@
         }
       }
     },
-    "Increase by %@ kg": {
+    "Increase by %1$@ %2$@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Increase by %@ kg"
+            "value": "Increase by %1$@ %2$@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "增加 %@ kg"
+            "value": "增加 %1$@ %2$@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ kg増やす"
+            "value": "%1$@ %2$@増やす"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ kg 늘리기"
+            "value": "%1$@ %2$@ 늘리기"
           }
         }
       }
@@ -3216,6 +3274,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "세트와 시간 기록이 저장되지 않습니다. 이 작업은 되돌릴 수 없습니다."
+          }
+        }
+      }
+    },
+    "Kilograms (kg)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilograms (kg)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "千克（kg）"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キログラム（kg）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "킬로그램(kg)"
           }
         }
       }
@@ -4115,6 +4202,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "예정"
+          }
+        }
+      }
+    },
+    "Pounds (lb)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pounds (lb)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磅（lb）"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポンド（lb）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파운드(lb)"
           }
         }
       }
@@ -6091,6 +6207,35 @@
         }
       }
     },
+    "Weight (lb)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight (lb)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量（lb）"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量（lb）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중량(lb)"
+          }
+        }
+      }
+    },
     "Weight convention": {
       "extractionState": "manual",
       "localizations": {
@@ -6145,6 +6290,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "이번 주 중량 신기록"
+          }
+        }
+      }
+    },
+    "Weight unit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight unit"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量单位"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量の単位"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중량 단위"
           }
         }
       }

@@ -181,6 +181,7 @@ private struct InsightsTotalsCard: View {
 }
 
 private struct WeeklyWeightRecordsCard: View {
+    @Environment(\.weightUnit) private var unit
     let records: [WeeklyWidgetRecord]
 
     var body: some View {
@@ -188,17 +189,17 @@ private struct WeeklyWeightRecordsCard: View {
             CardTitle(L("Weight records this week"))
             ForEach(records, id: \.exerciseID) { record in
                 let name = record.name(language: AppLanguage.resolvedCode)
-                let previous = trainingWeightText(record.previousKg)
-                let current = trainingWeightText(record.weightKg)
+                let previous = unit.number(record.previousKg)
+                let current = unit.number(record.weightKg)
                 VStack(alignment: .leading, spacing: Theme.Space.xs) {
                     Text(verbatim: name).font(Theme.Fonts.bodyStrong)
-                    Text(verbatim: "\(previous) → \(current) kg")
+                    Text(verbatim: "\(previous) → \(current) \(unit.rawValue)")
                         .font(Theme.Fonts.calloutStrong).monospacedDigit()
                     Text(verbatim: displayDate(record.achievedAt))
                         .font(Theme.Fonts.footnote).foregroundStyle(Theme.inkSecondary)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: String(format: L("%1$@, %2$@ to %3$@ kilograms"), name, previous, current)))
+                .accessibilityLabel(Text(verbatim: String(format: unit.comparison, name, previous, current)))
                 .accessibilityValue(Text(verbatim: displayDate(record.achievedAt)))
                 .accessibilityAddTraits(.isStaticText)
                 .accessibilityIdentifier("dashboard.week.record." + record.exerciseID)
@@ -269,6 +270,7 @@ private struct TrendChange {
 /// The heaviest real set of one exercise per workout: the exercise menu, the change in words, the chart and the
 /// points, each of which selects its workout.
 private struct ExerciseTrendCard: View {
+    @Environment(\.weightUnit) private var unit
     @EnvironmentObject private var store: WorkoutStore
     let exerciseID: String
     let options: [String]
@@ -340,7 +342,7 @@ private struct ExerciseTrendCard: View {
         }
         let delta = last.weightChange(since: first)
         let direction: Int = delta > 0 ? 1 : (delta < 0 ? -1 : 0)
-        return describe(direction: direction, amount: trainingWeightText(abs(delta)) + " kg", since: since)
+        return describe(direction: direction, amount: unit.load(abs(delta)), since: since)
     }
 
     private func describe(direction: Int, amount: String, since: String) -> TrendChange {
@@ -404,6 +406,7 @@ private struct ExerciseTrendCard: View {
 
 /// One point of a trend as a row: the date, the set and its difficulty, with a checkmark when selected.
 private struct TrendPointRow: View {
+    @Environment(\.weightUnit) private var unit
     let point: TrendPoint
     let selected: Bool
 
@@ -419,7 +422,7 @@ private struct TrendPointRow: View {
                 .foregroundStyle(Theme.ink)
             Spacer(minLength: Theme.Space.s)
             VStack(alignment: .trailing, spacing: 0) {
-                Text(verbatim: trainingSetText(point.set))
+                Text(verbatim: unit.result(point.set))
                     .font(Theme.Fonts.calloutStrong)
                     .foregroundStyle(Theme.ink)
                     .monospacedDigit()
@@ -435,13 +438,14 @@ private struct TrendPointRow: View {
 
 /// The trend drawn as a line of points, with a rule at the selected workout. Selecting near a point selects it.
 private struct TrendChart: View {
+    @Environment(\.weightUnit) private var unit
     let points: [TrendPoint]
     let useReps: Bool
     let sessionID: UUID?
     let onSelect: (UUID) -> Void
 
     private var axis: String {
-        useReps ? L("Reps") : L("Weight (kg)")
+        useReps ? L("Reps") : unit.axis
     }
 
     private var selectedDate: Date? {
@@ -479,11 +483,11 @@ private struct TrendChart: View {
     }
 
     private func amount(_ point: TrendPoint) -> Double {
-        useReps ? Double(point.set.reps) : (point.set.weightKg ?? 0)
+        useReps ? Double(point.set.reps) : unit.value(forKg: point.set.weightKg ?? 0)
     }
 
     private func pointDescription(_ point: TrendPoint) -> String {
-        trainingSetText(point.set) + ", " + TrainingLabels.difficulty(point.set.difficulty)
+        unit.result(point.set) + ", " + TrainingLabels.difficulty(point.set.difficulty)
     }
 
     private var selection: Binding<Date?> {

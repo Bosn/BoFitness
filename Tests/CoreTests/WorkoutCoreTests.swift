@@ -1,4 +1,5 @@
 import Combine
+import BoFitWeeklyWidgetData
 import Foundation
 import XCTest
 @testable import BoFitCore
@@ -616,6 +617,79 @@ final class WorkoutCoreTests: XCTestCase {
         XCTAssertEqual(target.sessions.count, 2)
     }
 
+    func testPoundsRemainKilogramsInTheLibraryClipboardAndArchive() throws {
+        let kg = WeightUnit.lb.kilograms(100)
+        XCTAssertEqual(kg, 45.359237, accuracy: 1e-12)
+        XCTAssertEqual(WeightUnit.kg.kilograms(kg), kg)
+        XCTAssertEqual(WeightUnit.lb.value(forKg: kg), 100, accuracy: 1e-12)
+        XCTAssertEqual(WeightUnit.lb.kilograms(-47), -21.31884139, accuracy: 1e-12)
+        for language in ["en", "zh-Hans", "ja", "ko"] {
+            let locale = Locale(identifier: language)
+            XCTAssertEqual(WeightUnit.lb.number(kg, locale: locale), "100")
+            XCTAssertEqual(WeightUnit.kg.number(kg, locale: locale), "45.36")
+            XCTAssertEqual(WeightUnit.lb.number(55, locale: locale), "121.25")
+        }
+        let location = try folder()
+        let source = store(at: location)
+        start(source)
+        XCTAssertTrue(source.addExercise(id: "barbell-bench-press"))
+        XCTAssertTrue(source.startSet())
+        XCTAssertTrue(source.setWeight(kg))
+        clock.advance(10)
+        XCTAssertTrue(source.completeSet())
+        let id = finish(source)
+        XCTAssertEqual(store(at: location).sessions.first?.completedSets.first?.weightKg, kg)
+        let clipboard = try object(Data(source.workoutClipboardText(sessionID: id).utf8))
+        XCTAssertEqual(clipboard["weightUnit"] as? String, "kg")
+        let archive = try source.prepareExport(.full).data
+        XCTAssertEqual(try object(archive)["weightUnit"] as? String, "kg")
+        let copy = store(at: try folder())
+        XCTAssertEqual(try copy.importData(archive).inserted, 1)
+        XCTAssertEqual(copy.sessions.first?.completedSets.first?.weightKg, kg)
+    }
+
+    func testConsecutiveWorkingRecordsEachFireOnceAcrossUnitsAndRepeatedExercises() throws {
+        let source = store(at: try folder())
+        let exercise = "barbell-bench-press"
+        var records: [WorkoutSet] = []
+        func complete(_ kg: Double) {
+            XCTAssertTrue(source.setWeight(kg))
+            clock.advance(5)
+            XCTAssertTrue(source.completeSet { records.append($0) })
+        }
+        start(source)
+        XCTAssertTrue(source.addExercise(id: exercise))
+        XCTAssertTrue(source.startSet())
+        complete(40)
+        XCTAssertTrue(records.isEmpty)
+        XCTAssertTrue(source.startNextSet())
+        complete(42)
+        XCTAssertEqual(records.map(\.weightKg), [42])
+        _ = finish(source)
+
+        clock.advance(60)
+        start(source)
+        XCTAssertTrue(source.addExercise(id: exercise))
+        XCTAssertTrue(source.startSet())
+        complete(45)
+        XCTAssertTrue(source.startNextSet())
+        let pounds = WeightUnit.lb.kilograms(100)
+        complete(pounds)
+        XCTAssertTrue(source.startNextSet())
+        complete(50)
+        XCTAssertFalse(source.completeSet { records.append($0) })
+        source.clearError()
+        XCTAssertTrue(source.startNextSet())
+        XCTAssertTrue(source.setReps(20))
+        complete(50)
+        XCTAssertTrue(source.finishExercise())
+        XCTAssertTrue(source.addExercise(id: exercise))
+        XCTAssertTrue(source.startSet())
+        complete(49)
+        XCTAssertEqual(records.map(\.weightKg), [42, 45, pounds, 50])
+        XCTAssertEqual(Set(records.map(\.id)).count, 4)
+    }
+
     func testWarmupsStayInTheLogAndOnlyWorkingWeightBreakthroughsCelebrateOnCompletion() throws {
         let location = try folder()
         let source = store(at: location)
@@ -1203,5 +1277,188 @@ final class WorkoutCoreTests: XCTestCase {
         let chest = try XCTUnwrap(store.sessions.first { Set($0.pre.muscles) == [.chest, .triceps] })
         XCTAssertTrue(store.personalBests(in: chest).contains { $0.exerciseID == "barbell-bench-press" })
         XCTAssertEqual(store.weekActivity(now: now, calendar: cal).map(\.workouts).reduce(0, +), 2)
+    }
+}
+
+extension WorkoutCoreTests {
+    private func snapshot(_ phone: WorkoutStore) -> WristWorkout {
+        let exercise = phone.active?.currentExercise
+        return WristWorkout(version: phone.state.watchVersion, receipt: phone.state.watchReceipt,
+                            sessionID: phone.active?.id, startedAt: phone.active?.startedAt,
+                            exercise: exercise, maximum: exercise.flatMap {
+                                phone.workingMaximum(exerciseID: $0.exerciseID, excluding: $0.currentSet?.id)
+                            }, record: phone.latestRecord)
+    }
+
+    func testWatchOfflineTimingPartialAcknowledgementAndDuplicateAfterRelaunch() throws {
+        let url = try folder()
+        var phone = store(at: url)
+        start(phone)
+        XCTAssertTrue(phone.addExercise(id: "barbell-bench-press"))
+        var watch = WristReplica()
+        XCTAssertFalse(watch.receive(snapshot(phone)))
+        try watch.enqueue(.weight(WristAdjustment.kilograms(from: 59.9, ticks: 1)), at: clock.date)
+        try watch.enqueue(.reps(9), at: clock.date)
+        try watch.enqueue(.start, at: clock.date)
+        let prefix = try XCTUnwrap(watch.batch)
+        clock.advance(35)
+        let completed = clock.date
+        try watch.enqueue(.complete, at: completed)
+        XCTAssertEqual(watch.visible.phaseStart, completed)
+        clock.advance(80)
+        try watch.enqueue(.next, at: clock.date)
+        let next = clock.date
+        watch = try JSONDecoder().decode(WristReplica.self, from: JSONEncoder().encode(watch))
+        let cumulative = try XCTUnwrap(watch.batch)
+        clock.advance(12)
+        try phone.receiveWatch(prefix)
+        let partial = snapshot(phone)
+        XCTAssertFalse(watch.receive(partial))
+        XCTAssertEqual(watch.pending.count, 2)
+        XCTAssertEqual(watch.visible.phaseStart, next)
+        let suffix = try XCTUnwrap(watch.batch)
+        try phone.receiveWatch(cumulative)
+        let version = phone.state.watchVersion
+        phone = store(at: url)
+        try phone.receiveWatch(prefix)
+        try phone.receiveWatch(suffix)
+        try phone.receiveWatch(cumulative)
+        XCTAssertEqual(phone.state.watchVersion, version)
+        XCTAssertFalse(watch.receive(snapshot(phone)))
+        XCTAssertFalse(watch.receive(partial))
+        XCTAssertNil(watch.batch)
+        XCTAssertEqual(watch.visible.set?.startedAt, next)
+        XCTAssertEqual(watch.visible.set?.weightKg, 60)
+        XCTAssertEqual(watch.visible.set?.reps, 9)
+        XCTAssertEqual(phone.active?.currentExercise?.sets.first?.completedAt, completed)
+        XCTAssertEqual(phone.active?.currentExercise?.sets.first?.restEndedAt, next)
+        try watch.enqueue(.finishWorkout, at: clock.date)
+        let finish = try XCTUnwrap(watch.batch)
+        try phone.receiveWatch(finish)
+        try phone.receiveWatch(finish)
+        XCTAssertFalse(watch.receive(snapshot(phone)))
+        XCTAssertNil(watch.visible.sessionID)
+        XCTAssertNil(watch.batch)
+        XCTAssertEqual(phone.sessions.count, 1)
+        XCTAssertEqual(phone.sessions.first?.completedSets.count, 1)
+        XCTAssertEqual(phone.sessions.first?.id, phone.pendingReflectionID)
+    }
+
+    func testWatchConflictingPhoneEditWinsAndMalformedBatchIsAtomic() throws {
+        let phone = store(at: try folder())
+        start(phone)
+        XCTAssertTrue(phone.addExercise(id: "barbell-bench-press"))
+        var watch = WristReplica()
+        XCTAssertFalse(watch.receive(snapshot(phone)))
+        try watch.enqueue(.start, at: clock.date)
+        try watch.enqueue(.complete, at: clock.date)
+        let stale = try XCTUnwrap(watch.batch)
+        XCTAssertTrue(phone.setWeight(55))
+        try phone.receiveWatch(stale)
+        XCTAssertTrue(watch.receive(snapshot(phone)))
+        XCTAssertNil(watch.batch)
+        XCTAssertEqual(watch.visible.set?.weightKg, 55)
+        XCTAssertEqual(watch.visible.set?.status, .planned)
+        try watch.enqueue(.start, at: clock.date)
+        let current = try XCTUnwrap(watch.batch)
+        let invalid = WristCommand(setID: watch.visible.set?.id, action: .reps(0), at: clock.date)
+        XCTAssertThrowsError(try phone.receiveWatch(WristBatch(sessionID: current.sessionID, base: current.base,
+                                                               commands: current.commands + [invalid])))
+        XCTAssertEqual(phone.active?.currentExercise?.currentSet?.status, .planned)
+        XCTAssertEqual(phone.state.watchVersion, current.base)
+        _ = finish(phone)
+        start(phone)
+        try phone.receiveWatch(current)
+        XCTAssertTrue(watch.receive(snapshot(phone)))
+        XCTAssertNil(watch.visible.set)
+    }
+
+    func testWatchConsecutiveOfflineRecordsMatchPhoneAndClosingRestCounts() throws {
+        let phone = store(at: try folder())
+        start(phone)
+        XCTAssertTrue(phone.addExercise(id: "barbell-bench-press"))
+        XCTAssertTrue(phone.setWeight(50))
+        XCTAssertTrue(phone.startSet())
+        var watch = WristReplica()
+        XCTAssertFalse(watch.receive(snapshot(phone)))
+        try watch.enqueue(.complete, at: clock.date)
+        XCTAssertNil(watch.visible.record)
+        for kg in [50.1, 50.2, 50.2] {
+            clock.advance(15)
+            try watch.enqueue(.next, at: clock.date)
+            let previous = watch.visible.maximum
+            try watch.enqueue(.weight(kg), at: clock.date)
+            clock.advance(30)
+            try watch.enqueue(.complete, at: clock.date)
+            let record = watch.visible.record
+            XCTAssertEqual(record != nil, previous != kg)
+            try phone.receiveWatch(XCTUnwrap(watch.batch))
+            XCTAssertEqual(phone.latestRecord?.id, record?.id)
+            XCTAssertFalse(watch.receive(snapshot(phone)))
+        }
+        XCTAssertFalse(watch.visible.hasNext)
+        try watch.enqueue(.finishExercise, at: clock.date)
+        try watch.enqueue(.finishWorkout, at: clock.date)
+        try phone.receiveWatch(XCTUnwrap(watch.batch))
+        XCTAssertEqual(phone.sessions.first?.completedSets.count, 4)
+        XCTAssertEqual(WristAdjustment.kilograms(from: 50.2, ticks: -1), 50.1)
+        XCTAssertEqual(WristAdjustment.kilograms(from: 45.359237, ticks: 1), 45.459237, accuracy: 1e-12)
+    }
+
+    func testWatchMissingLoadAndWarmup() throws {
+        let phone = store(at: try folder())
+        start(phone)
+        XCTAssertTrue(phone.addExercise(id: "barbell-bench-press"))
+        XCTAssertTrue(phone.setWarmup(true))
+        var watch = WristReplica()
+        var state = snapshot(phone)
+        state.maximum = 20
+        XCTAssertFalse(watch.receive(state))
+        try watch.enqueue(.weight(25), at: clock.date)
+        try watch.enqueue(.start, at: clock.date)
+        try watch.enqueue(.complete, at: clock.date)
+        XCTAssertNil(watch.visible.record)
+        try watch.enqueue(.weight(nil), at: clock.date)
+        XCTAssertThrowsError(try watch.enqueue(.next, at: clock.date))
+        XCTAssertThrowsError(try watch.enqueue(.finishWorkout, at: clock.date))
+        try watch.enqueue(.weight(-1), at: clock.date)
+        try watch.enqueue(.next, at: clock.date)
+        XCTAssertEqual(watch.visible.maximum, 20)
+    }
+}
+
+extension WorkoutCoreTests {
+    func testPreWatchLibraryAndExportKeepSyncMetadataLocal() throws {
+        let url = try folder()
+        let original = store(at: url)
+        start(original)
+        XCTAssertTrue(original.addExercise(id: "barbell-bench-press"))
+        let file = url.appendingPathComponent("library.json")
+        var legacy = try object(Data(contentsOf: file))
+        legacy.removeValue(forKey: "watchVersion")
+        legacy.removeValue(forKey: "watchReceipt")
+        try JSONSerialization.data(withJSONObject: legacy).write(to: file)
+        let phone = store(at: url)
+        XCTAssertEqual(phone.active, original.active)
+        XCTAssertEqual(phone.state.watchVersion, 0)
+        var watch = WristReplica()
+        let bytes = try JSONEncoder().encode(snapshot(phone))
+        XCTAssertFalse(watch.receive(try JSONDecoder().decode(WristWorkout.self, from: bytes)))
+        try watch.enqueue(.weight(45.359237), at: clock.date)
+        try watch.enqueue(.start, at: clock.date.addingTimeInterval(-100))
+        try watch.enqueue(.complete, at: clock.date.addingTimeInterval(100))
+        try watch.enqueue(.finishWorkout, at: clock.date.addingTimeInterval(100))
+        clock.advance(10)
+        let request = try JSONEncoder().encode(XCTUnwrap(watch.batch))
+        try phone.receiveWatch(JSONDecoder().decode(WristBatch.self, from: request))
+        let set = try XCTUnwrap(phone.sessions.first?.completedSets.first)
+        XCTAssertEqual(set.startedAt, original.active?.startedAt)
+        XCTAssertEqual(set.completedAt, clock.date)
+        XCTAssertEqual(set.weightKg, 45.359237)
+        XCTAssertNotNil(phone.state.watchReceipt)
+        let exported = String(decoding: try phone.prepareExport(.full).data, as: UTF8.self)
+        XCTAssertFalse(exported.contains("watchReceipt"))
+        XCTAssertFalse(exported.contains("watchVersion"))
+        XCTAssertFalse(store(at: url).unreadable)
     }
 }

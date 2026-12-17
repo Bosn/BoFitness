@@ -4,6 +4,7 @@ struct WeeklyWidgetSnapshot: Codable, Equatable, Sendable {
     let data: WeeklyWidgetData
     let language: String
     let appearance: String
+    let unit: WeightUnit? // Older snapshots are in kg.
 }
 
 enum WeeklyWidgetReadResult: Equatable, Sendable {

@@ -13,3 +13,4 @@ Latest of %lld records	最新纪录（共 %lld 项）	%lld 種目中の最新記
 %1$@, %2$@ to %3$@ kilograms	%1$@，从 %2$@ 增至 %3$@ 千克	%1$@、%2$@キロから%3$@キロに更新	%1$@, %2$@kg에서 %3$@kg으로 향상
 Open BoFit to load your weekly training.	打开 BoFit，查看本周训练。	BoFitを開くと今週の記録が表示されます。	BoFit을 열어 이번 주 운동 기록을 불러오세요.
 Training data is unavailable. Open BoFit to refresh.	暂时无法读取训练记录。打开 BoFit 刷新。	記録を読み込めません。BoFitを開いて更新してください。	운동 기록을 불러올 수 없어요. BoFit을 열어 새로고침하세요.
+%1$@, %2$@ to %3$@ pounds	%1$@，从 %2$@ 增至 %3$@ 磅	%1$@、%2$@ポンドから%3$@ポンドに更新	%1$@, %2$@파운드에서 %3$@파운드로 향상

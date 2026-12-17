@@ -108,16 +108,19 @@ extension WorkoutStore {
         return ExercisePerformance(heaviest: heaviest(sets), highestReps: highest)
     }
 
-    /// A breakthrough needs an earlier working weight and must also beat any result already logged today.
+    /// The resting set has just been saved. Earlier working sets in this workout
+    /// count too, even when this is the movement's first workout.
     func breaksWeightRecord(_ set: WorkoutSet, exerciseID: String) -> Bool {
-        guard let active, !set.isWarmup, let kg = set.weightKg else { return false }
-        let earlier = state.sessions.filter { ($0.endedAt ?? $0.startedAt) <= active.startedAt }
-        guard let previous = earlier.lazy.flatMap({ self.results($0, for: exerciseID) })
-                .filter({ !$0.isWarmup }).compactMap(\.weightKg).max(),
-              kg > previous else { return false }
-        return results(active, for: exerciseID).allSatisfy { previous in
-            previous.isWarmup || (previous.weightKg.map { kg > $0 } ?? true)
-        }
+        guard !set.isWarmup, let kg = set.weightKg else { return false }
+        return workingMaximum(exerciseID: exerciseID, excluding: set.id).map { kg > $0 } ?? false
+    }
+
+    func workingMaximum(exerciseID: String, excluding setID: UUID?) -> Double? {
+        guard let active else { return nil }
+        let history = state.sessions.lazy.filter { ($0.endedAt ?? $0.startedAt) <= active.startedAt }
+        return (history + [active]).lazy.flatMap { self.results($0, for: exerciseID) }
+            .filter { !$0.isWarmup && $0.id != setID }
+            .compactMap(\.weightKg).max()
     }
 
     private func sessions(inLast days: Int, ending now: Date, calendar: Calendar) -> [WorkoutSession] {

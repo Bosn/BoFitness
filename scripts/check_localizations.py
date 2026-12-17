@@ -47,15 +47,19 @@ def main():
     parser.add_argument("--write", action="store_true", help="Regenerate the String Catalogs")
     write = parser.parse_args().write
     tables = sorted((ROOT / "Localization").glob("*.tsv"), key=lambda p: (p.name != "App.tsv", p.name))
-    targets = [(ROOT / "App/Localizable.xcstrings", tables),
+    targets = [(ROOT / "App/Localizable.xcstrings", [p for p in tables if p.name != "Watch.tsv"]),
+               (ROOT / "Watch/Localizable.xcstrings", tables),
                (ROOT / "Widget/Localizable.xcstrings", [p for p in tables if p.name in {"Activity.tsv", "WeeklyWidget.tsv"}])]
     for path, sources in targets:
         result = catalog(sources)
         pattern = (r'\bL\("([^"\\]*)"\)' if path.parent.name == "App"
-                   else r'\b(?:text|configurationDisplayName|description)\("([^"\\]*)"\)')
+                   else r'\b(?:t|text|configurationDisplayName|description)\("([^"\\]*)"\)')
         literals = set()
         for swift in path.parent.rglob("*.swift"):
             literals.update(re.findall(pattern, swift.read_text()))
+        if path.parent.name == "Watch":
+            literals.update(row[0] for row in rows(ROOT / "Localization/Watch.tsv"))
+            result["strings"] = {key: entry for key, entry in result["strings"].items() if key in literals}
         missing = sorted(literals - result["strings"].keys())
         if missing:
             sys.exit(f"Missing {path.parent.name} localization keys: " + ", ".join(missing))

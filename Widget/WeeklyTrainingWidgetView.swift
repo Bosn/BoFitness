@@ -35,10 +35,6 @@ struct WeeklyWidgetStrings {
         count == 1 ? text("New weight record") : String(format: text("Latest of %lld records"), locale: locale, Int64(count))
     }
 
-    func weight(_ kg: Double) -> String {
-        kg.formatted(.number.locale(locale).precision(.significantDigits(1...17)).grouping(.never))
-    }
-
     func elapsed(_ seconds: TimeInterval) -> String {
         let duration = Duration.seconds(max(0, seconds.rounded(.down)))
         let pattern: Duration.TimeFormatStyle.Pattern = seconds >= 3_600 ? .hourMinuteSecond : .minuteSecond
@@ -211,8 +207,11 @@ struct WeeklyTrainingWidgetView: View {
 
     private func recordRow(_ record: WeeklyWidgetRecord, count: Int) -> some View {
         let name = record.name(language: strings.language)
-        let current = strings.weight(record.weightKg)
-        let previous = strings.weight(record.previousKg)
+        let value = entry.unit.number(record.weightKg, locale: strings.locale)
+        let current = value + " " + entry.unit.rawValue
+        let comparison = entry.unit == .kg ? strings.text("%1$@, %2$@ to %3$@ kilograms")
+            : strings.text("%1$@, %2$@ to %3$@ pounds")
+        let previous = entry.unit.number(record.previousKg, locale: strings.locale)
         return Group {
             if medium {
                 HStack(spacing: Theme.Space.xs) {
@@ -229,7 +228,7 @@ struct WeeklyTrainingWidgetView: View {
                     HStack(spacing: Theme.Space.xs) {
                         Text(verbatim: previous).foregroundStyle(palette(Theme.inkSecondary))
                         Image(systemName: "arrow.right").font(.caption2)
-                        Text(verbatim: current + " kg").fontWeight(.semibold)
+                        Text(verbatim: current).fontWeight(.semibold)
                     }
                     .font(.subheadline)
                     .monospacedDigit()
@@ -242,12 +241,12 @@ struct WeeklyTrainingWidgetView: View {
                         trophy
                         Text(verbatim: name).fixedSize()
                         Spacer(minLength: 0)
-                        Text(verbatim: current + " kg").monospacedDigit().fixedSize()
+                        Text(verbatim: current).monospacedDigit().fixedSize()
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(spacing: Theme.Space.xs) {
                             trophy
-                            Text(verbatim: current + " kg").monospacedDigit()
+                            Text(verbatim: current).monospacedDigit()
                         }
                         Text(verbatim: name)
                             .lineLimit(2)
@@ -261,8 +260,7 @@ struct WeeklyTrainingWidgetView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isStaticText)
         .accessibilityLabel(Text(verbatim: strings.records(count)))
-        .accessibilityValue(Text(verbatim: String(format: strings.text("%1$@, %2$@ to %3$@ kilograms"),
-                                                   locale: strings.locale, name, previous, current)))
+        .accessibilityValue(Text(verbatim: String(format: comparison, locale: strings.locale, name, previous, value)))
     }
 
     private var trophy: some View {

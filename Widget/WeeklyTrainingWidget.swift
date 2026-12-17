@@ -24,6 +24,7 @@ struct WeeklyTrainingEntry: TimelineEntry {
     let language: String
     let appearance: String
     let content: Content
+    var unit: WeightUnit = .kg
 }
 
 struct WeeklyTrainingProvider: TimelineProvider {
@@ -37,7 +38,7 @@ struct WeeklyTrainingProvider: TimelineProvider {
         if context.isPreview {
             if case let .snapshot(snapshot) = source {
                 completion(Self.galleryEntry(at: now, language: WeeklyWidgetStrings.resolvedLanguage(snapshot.language),
-                                             appearance: snapshot.appearance))
+                                             appearance: snapshot.appearance, unit: snapshot.unit ?? .kg))
             } else {
                 completion(Self.galleryEntry(at: now, language: WeeklyWidgetStrings.resolvedLanguage("system")))
             }
@@ -70,7 +71,8 @@ struct WeeklyTrainingProvider: TimelineProvider {
             return WeeklyTrainingEntry(date: date, timeZone: timeZone,
                                        language: WeeklyWidgetStrings.resolvedLanguage(snapshot.language),
                                        appearance: snapshot.appearance,
-                                       content: .summary(snapshot.data.summary(at: date, timeZone: timeZone)))
+                                       content: .summary(snapshot.data.summary(at: date, timeZone: timeZone)),
+                                       unit: snapshot.unit ?? .kg)
         case .missing, .unavailable:
             let content: WeeklyTrainingEntry.Content
             if case .missing = source { content = .missing } else { content = .unavailable }
@@ -81,7 +83,8 @@ struct WeeklyTrainingProvider: TimelineProvider {
     }
 
     // The gallery and WidgetKit placeholder use only this fictional week. Timelines always read the real snapshot.
-    static func galleryEntry(at date: Date, language: String, appearance: String = "system") -> WeeklyTrainingEntry {
+    static func galleryEntry(at date: Date, language: String, appearance: String = "system",
+                             unit: WeightUnit = .kg) -> WeeklyTrainingEntry {
         let zone = TimeZone.current
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
@@ -102,7 +105,7 @@ struct WeeklyTrainingProvider: TimelineProvider {
                                                                "ja": "ベンチプレス", "ko": "벤치 프레스"]])
         let sampleDate = max(date, workouts.last?.endedAt ?? date)
         return WeeklyTrainingEntry(date: sampleDate, timeZone: zone, language: language, appearance: appearance,
-                                   content: .summary(sample.summary(at: sampleDate, timeZone: zone)))
+                                   content: .summary(sample.summary(at: sampleDate, timeZone: zone)), unit: unit)
     }
 
 }

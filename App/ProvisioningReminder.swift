@@ -42,10 +42,12 @@ private enum DevelopmentProvisioning {
         #endif
         let bundle = Bundle.main
         guard let main = profileExpiry(in: bundle.bundleURL) else { return nil }
-        guard let plugins = bundle.builtInPlugInsURL,
-              let extensions = try? FileManager.default.contentsOfDirectory(at: plugins, includingPropertiesForKeys: nil)
-        else { return main }
-        return ([main] + extensions.filter { $0.pathExtension == "appex" }.compactMap(profileExpiry(in:))).min()
+        let folders = [bundle.builtInPlugInsURL, bundle.bundleURL.appendingPathComponent("Watch")]
+        let embedded = folders.compactMap { $0 }.flatMap {
+            (try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil)) ?? []
+        }
+        return ([main] + embedded.filter { ["appex", "app"].contains($0.pathExtension) }
+            .compactMap(profileExpiry(in:))).min()
     }()
 
     private static func profileExpiry(in bundle: URL) -> Date? {

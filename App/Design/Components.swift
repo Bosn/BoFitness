@@ -471,14 +471,16 @@ struct SegmentedChoice<Value: Hashable>: View {
     @Binding private var selection: Value
     private let identifier: (Value) -> String
     private let label: (Value) -> String
+    private let accessibilityName: (Value) -> String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(_ options: [Value], selection: Binding<Value>, identifier: @escaping (Value) -> String,
-         label: @escaping (Value) -> String) {
+         label: @escaping (Value) -> String, accessibilityName: ((Value) -> String)? = nil) {
         self.options = options
         self._selection = selection
         self.identifier = identifier
         self.label = label
+        self.accessibilityName = accessibilityName ?? label
     }
 
     var body: some View {
@@ -507,6 +509,7 @@ struct SegmentedChoice<Value: Hashable>: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityLabel(Text(verbatim: accessibilityName(option)))
         .accessibilityIdentifier(identifier(option))
     }
 

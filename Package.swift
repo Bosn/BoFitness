@@ -10,7 +10,7 @@ let package = Package(
             name: "BoFitWeeklyWidgetData",
             path: "Shared",
             exclude: ["BoFitPalette.swift", "WorkoutActivityAttributes.swift", "WeeklyWidgetStorage.swift"],
-            sources: ["WeeklyWidgetData.swift"]
+            sources: ["WeeklyWidgetData.swift", "WeightUnit.swift"]
         ),
         .target(name: "BoFitCore", dependencies: ["BoFitWeeklyWidgetData"], path: "Core"),
         .testTarget(name: "CoreTests", dependencies: ["BoFitCore", "BoFitWeeklyWidgetData"], path: "Tests/CoreTests")

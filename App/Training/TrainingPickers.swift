@@ -228,8 +228,29 @@ struct SetEntrySheet: View {
     let field: SetEntryField
     let definition: ExerciseDefinition
     let target: SetEntryTarget
-    private let initialText: String
-    @State private var input: String
+    @AppStorage(WeightUnit.preferenceKey) private var unit: WeightUnit = .kg
+    @State private var draftKg: Double?
+    @State private var typed: String?
+
+    // A formatted value is a preview. Only explicit edits replace the exact load.
+    private var input: String {
+        get { typed ?? draftKg.map(unit.number) ?? "" }
+        nonmutating set { typed = newValue }
+    }
+
+    private var inputKg: Double? {
+        typed == nil ? draftKg : Double(normalizedInput).map(unit.kilograms)
+    }
+
+    private var unitSelection: Binding<WeightUnit> {
+        Binding(get: { unit }, set: { next in
+            guard next != unit else { return }
+            draftKg = inputKg
+            typed = nil
+            unit = next
+        })
+    }
+
     @State private var manualReps: Bool
     private static let reps = [6, 8, 10, 12, 14, 16, 18]
 
@@ -254,9 +275,8 @@ struct SetEntrySheet: View {
         self.field = field
         self.definition = definition
         self.target = target
-        let text = field == .weight ? initial.weightKg.map(trainingWeightText) ?? "" : String(initial.reps)
-        initialText = text
-        _input = State(initialValue: text)
+        _draftKg = State(initialValue: initial.weightKg)
+        _typed = State(initialValue: field == .reps ? String(initial.reps) : nil)
         _manualReps = State(initialValue: field == .reps && !Self.reps.contains(initial.reps))
     }
 
@@ -294,7 +314,7 @@ struct SetEntrySheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        if valid && (input == initialText || persistValidInput()) { dismiss() }
+                        if persistValidInput() { dismiss() }
                     } label: { Text(verbatim: L("Done")) }
                     .disabled(!valid)
                     .accessibilityIdentifier("training.entry.done")
@@ -351,15 +371,22 @@ struct SetEntrySheet: View {
     private var entryField: some View {
         VStack(alignment: .leading, spacing: Theme.Space.s) {
             if field == .weight {
-                Text(verbatim: TrainingLabels.convention(definition.convention))
-                    .font(Theme.Fonts.callout)
-                    .foregroundStyle(Theme.inkSecondary)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Theme.Space.s) {
+                        convention.fixedSize()
+                        unitPicker.frame(width: Theme.Layout.weightUnitWidth)
+                    }
+                    VStack(alignment: .leading, spacing: Theme.Space.s) {
+                        convention
+                        unitPicker
+                    }
+                }
             }
             HStack(spacing: Theme.Space.s) {
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
                     textField
                     if field == .weight {
-                        Text(verbatim: "kg")
+                        Text(verbatim: unit.rawValue)
                             .font(Theme.Fonts.callout)
                             .foregroundStyle(Theme.inkSecondary)
                     }
@@ -368,11 +395,25 @@ struct SetEntrySheet: View {
                 if field == .weight { signButton }
             }
             if !valid {
-                Text(verbatim: field == .weight ? L("Enter a weight in kg.") : L("Enter a positive whole number."))
+                Text(verbatim: field == .weight ? (unit == .kg ? L("Enter a weight in kg.") : L("Enter a weight in lb.")) : L("Enter a positive whole number."))
                     .font(Theme.Fonts.caption)
                     .foregroundStyle(Theme.inkSecondary)
             }
         }
+    }
+
+    private var convention: some View {
+        Text(verbatim: TrainingLabels.convention(definition.convention))
+            .font(Theme.Fonts.callout)
+            .foregroundStyle(Theme.inkSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var unitPicker: some View {
+        SegmentedChoice(WeightUnit.allCases, selection: unitSelection,
+                        identifier: { "training.unit." + $0.rawValue }, label: { $0.rawValue },
+                        accessibilityName: { $0.title })
+            .disabled(!valid && !normalizedInput.isEmpty)
     }
 
     private var signButton: some View {
@@ -395,19 +436,20 @@ struct SetEntrySheet: View {
     }
 
     private var textField: some View {
-        TextField(text: $input) { Text(verbatim: field == .weight ? L("Weight") : L("Reps")) }
+        TextField(text: Binding(get: { input }, set: { input = $0 })) { Text(verbatim: field == .weight ? L("Weight") : L("Reps")) }
             .keyboardType(field == .weight ? .decimalPad : .numberPad)
             .textFieldStyle(.plain)
             .font(Theme.Fonts.title2)
             .monospacedDigit()
             .focused($focused)
+            .accessibilityLabel(Text(verbatim: field == .weight ? unit.axis : L("Reps")))
             .accessibilityIdentifier(field == .weight ? "training.weight.input" : "training.reps.input")
             .onAppear {
                 if field == .reps && manualReps { focused = true }
             }
-            .onChange(of: input) { _, _ in
+            .onChange(of: typed) { _, text in
                 // A correction saves once, when it is confirmed; the working set follows every valid entry.
-                if target == .working { persistValidInput() }
+                if target == .working && text != nil { persistValidInput() }
             }
     }
 
@@ -425,9 +467,9 @@ struct SetEntrySheet: View {
     }
 
     private func stepButton(_ step: WeightStep) -> some View {
-        let magnitude: String = trainingWeightText(abs(step.amount))
+        let magnitude = abs(step.amount).formatted(.number.locale(AppLanguage.locale))
         let sign: String = step.amount < 0 ? "\u{2212}" : "+"
-        let format: String = step.amount < 0 ? L("Decrease by %@ kg") : L("Increase by %@ kg")
+        let format = step.amount < 0 ? L("Decrease by %1$@ %2$@") : L("Increase by %1$@ %2$@")
         return Button {
             apply(step.amount)
         } label: {
@@ -436,7 +478,7 @@ struct SetEntrySheet: View {
         }
         .buttonStyle(.boSecondary)
         .disabled(!valid)
-        .accessibilityLabel(Text(verbatim: String(format: format, magnitude)))
+        .accessibilityLabel(Text(verbatim: String(format: format, magnitude, unit.rawValue)))
         .accessibilityIdentifier("training.weight.step." + step.id)
     }
 
@@ -453,7 +495,7 @@ struct SetEntrySheet: View {
             }
         }
         // The field also accepts finite Double values outside Decimal's exponent range.
-        if let current = Double(raw) { input = trainingWeightText(current + amount) }
+        if let current = Double(raw) { input = (current + amount).formatted(.number.locale(AppLanguage.locale).grouping(.never)) }
     }
 
     // MARK: Frequent weights
@@ -466,7 +508,7 @@ struct SetEntrySheet: View {
                 Eyebrow(L("Frequently used weights"))
                 FlowLayout {
                     ForEach(weights, id: \.self) { weight in
-                        Chip(title: trainingWeightText(weight) + " kg", selected: Double(normalizedInput) == weight) {
+                        Chip(title: unit.load(weight), selected: inputKg == weight) {
                             if save(weight: weight) { dismiss() }
                         }
                         .accessibilityIdentifier("training.weight.frequent.\(weight)")
@@ -481,7 +523,7 @@ struct SetEntrySheet: View {
         if field == .reps, let reps = Int(normalizedInput) {
             return save(reps: reps)
         }
-        return save(weight: Double(normalizedInput))
+        return save(weight: inputKg)
     }
 
     private var savedSet: WorkoutSet? {

@@ -69,7 +69,7 @@ The display face is a serif: New York for Latin text, Songti SC for Chinese and 
 | Stat | 28 | Title 1 | A total in a statistic group |
 | Value | 24 | Title 2 | The weight and repetitions of the working set |
 
-A unit such as kg follows its number in the system face at Callout size. A number inside a sentence or a row keeps its text style and takes monospaced digits. Clocks never animate their digits.
+The selected unit, kg or lb, follows its number in the system face at Callout size. A number inside a sentence or a row keeps its text style and takes monospaced digits. Clocks never animate their digits.
 
 ### Shape, depth and space
 
@@ -96,9 +96,9 @@ Shared components live in `App/Design/`. Reach for these before writing a new co
 | `StatGroup` | Two to four labeled numerals with full-width labels and values, stacked when a row does not fit |
 | `MeterBar`, `SplitBar` | A linear measure on a track, and one bar divided into labeled parts |
 | `SetMeter` | An 8-point segment for each set. Jade fills the segment from the start of rest. A lifting segment changes between two jade tints, planned sets retain the pale track, and skipped sets use a dashed outline |
-| `WeightRecordCelebration` | A transient, non-interactive ember trophy notice with the achieved weight and a brief firework burst. Keep the notice and accessibility announcement with Reduce Motion |
+| `WeightRecordCelebration` | A three-second non-interactive overlay above the tab view. Nine staggered bursts fill a safe-area-spanning canvas behind the ember trophy notice. Scale their reach to the shorter screen dimension and use the 3-point spark stroke. Restart on each record. Keep the notice and accessibility announcement with Reduce Motion |
 | `WeekStrip` | The seven days of the current week, marking training days and today |
-| `SegmentedChoice` | A short row of exclusive choices in a sunken track |
+| `SegmentedChoice` | A short row of exclusive choices in a sunken track. Abbreviations can provide a longer localized accessibility name |
 | `.inputWell()` | The sunken, bordered surface behind a value that can be edited |
 | `Chip` | A selectable choice with an optional symbol |
 | `FlowLayout`, `Columns` | Chips that wrap, and one or two columns depending on the width |
@@ -131,7 +131,7 @@ The app has four destinations in the system tab bar, or the side rail on the out
 
 **History** lists workouts by month, newest first. A row shows the day, the muscles, the sets and the duration. A workout opens to its totals, time by phase, reflections and every completed set; each set opens its corrections. The secondary copy button follows the totals.
 
-**Settings** is a system form on the canvas: preferences, workout files, and what the app is.
+**Settings** is a system form on the canvas with language, appearance and weight unit pickers, workout files and an About section.
 
 From 680 points wide, at a text size below the accessibility sizes, a screen lays its inputs and supporting evidence out in two columns. In a short two-column window the compact phase card sits beside the set card. Below 520 points of available height the pinned bar reduces its vertical padding and retains the regular touch targets.
 
@@ -141,6 +141,7 @@ From 680 points wide, at a text size below the accessibility sizes, a screen lay
 - Selections show a checkmark or an explicit selected state. A phase carries its name and symbol alongside its color. Comparison results show real weight, repetitions and completion date and time. Both in-progress and recorded warm-ups carry a text label.
 - Deleting a workout is a trailing swipe on its row in History, and an item in the overflow menu of an open workout. Deleting and discarding ask for confirmation in a dialog that names what will be lost, and they cannot be undone. Destructive controls are `danger` and carry a symbol.
 - Forms keep the system keyboard and date pickers, with a visible way to finish editing. The pinned bar reserves space below the scroll viewport, and the keyboard can move that bar up with the safe area. Visible form controls remain independently tappable.
+- Both weight editors place a kg/lb segmented choice next to the load convention, stacking them when needed. Use the 112-point unit control width in a row and the available width when stacked. Keep the selected unit beside the number.
 - The weight editor shows the four fine steps first, then the larger steps and chips for frequently used weights when available. Open the decimal keyboard on demand from the field or sign control.
 - Every control keeps its VoiceOver name and identifier when its appearance changes. A meter or a chart states its value in words. Weekday indicators expose their day and training status as static text.
 - At larger Dynamic Type sizes, keep the navigation title readable by moving a long secondary action into the list or using a short localized verb with the full accessibility label. Verify both appearances, all four interface languages, and rotation or folding during editing.
@@ -164,3 +165,11 @@ Lead with the week's workout count and elapsed time. Use jade checks for trained
 For full-color widgets with a visible container, resolve the ink and background tokens in the same appearance before WidgetKit extracts its background layer. When the system owns the rendering treatment, use its color scheme so the labels retain contrast.
 
 The load editor places a sign control beside the numeric weight well so the decimal keyboard can enter negative loads. Its existing step controls can cross zero.
+
+## Apple Watch
+
+Use the shared dark palette, rounded monospaced clock and watch type styles from Theme.Wrist. A single scrolling screen leads with the exercise name, the warm-up indicator when applicable, phase, set position and elapsed clock. Rest uses violet and lifting uses jade. Pair color with text. At heights below Theme.Wrist.compactHeight, put the position beside the name and the clock beside the phase to keep the action visible on small watches.
+
+Place two equal load and rep buttons above the jade primary capsule. Use the shared minimum touch target. A sheet shows the value, Crown increment, step controls and a single confirmation. Keep the destructive finish control below the primary action with a separate confirmation. Show sync status when offline or pending. Place the spoken-record preference after the workout controls.
+
+Both apps use RecordFireworks from App/Design. Each new set identity starts a fresh, noninteractive window-sized canvas. The watch centers an ember trophy and localized load in a surface well. Reduce Motion removes the sparks. Use the existing dumbbell icon with the circular watch mask.

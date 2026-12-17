@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README-CN.md)
 
-BoFit is an offline strength training log for iPhone. It remembers what you lifted last time and measures how much of each workout you spend preparing, lifting and resting. Your log stays on your iPhone until you choose to share it. No account is required.
+BoFit is an offline strength training log for iPhone. It remembers what you lifted last time and measures how much of each workout you spend preparing, lifting and resting. Your iPhone stores the log. The optional Apple Watch companion keeps the current exercise and pending edits. No account is required.
 
 ## A workout in BoFit
 
@@ -37,11 +37,15 @@ open BoFit.xcodeproj
 
 **Install on your own iPhone**
 
-1. In **Xcode → Settings → Apple Accounts**, add your Apple Account. In the project navigator, select the blue **BoFit** project. Under **Signing & Capabilities**, enable **Automatically manage signing** and select your team for both the **BoFit** and **BoFitActivity** targets.
+1. In **Xcode → Settings → Apple Accounts**, add your Apple Account. In the project navigator, select the blue **BoFit** project. Under **Signing & Capabilities**, enable **Automatically manage signing** and select your team for the **BoFit**, **BoFitActivity** and **BoFitWatch** targets.
 2. Connect and unlock your iPhone, trust the Mac if prompted, and choose the iPhone as the run destination. If prompted for Developer Mode, enable it in **Settings → Privacy & Security → Developer Mode** on the iPhone, restart, unlock and confirm.
 3. Press **⌘R** in Xcode to install and launch BoFit. The installation guide covers signing identifiers, Personal Team renewal and updating an existing installation. [Personal iPhone installation guide](docs/INSTALL_ON_IPHONE.md)
 
-The interface supports English, Simplified Chinese, Japanese and Korean. Set the language and appearance in **Settings**.
+**Use Apple Watch**
+
+Open BoFit on your paired watch after starting a workout and choosing an exercise on iPhone. Complete a set to start rest, then start the next set directly on the watch. Tap weight or reps, turn the Digital Crown and confirm. Scroll down to finish the workout or disable spoken records. Pending edits sync on reconnection. Conflicting phone edits take precedence.
+
+The interface supports English, Simplified Chinese, Japanese and Korean. Choose the language, appearance and weight unit in **Settings**. Switch between kg and lb in the weight editor at any time. Exports always use kg.
 
 To put your current training week on the Home Screen, open BoFit once, touch and hold the Home Screen, choose **Edit → Add Widget**, and search for **BoFit**. The small and medium **Weekly training** widgets show workouts, time and training days since Monday. Tap the widget to open that week in Insights.
 
@@ -56,6 +60,8 @@ python3 scripts/changelog.py --check
 ./scripts/ci/build.sh .build/build.log
 ./scripts/ci/ui-tests.sh .build/shots
 ```
+
+To exercise the watch controls, select the **BoFitWatch** scheme, choose a watch simulator and press **⌘U**. The tests run against a fictional bench press session and attach screenshots in all four languages.
 
 The UI tests generate the fictional screenshot tour in `.build/shots/tour/`. Set `BOFIT_SIMULATOR_UDID` to select a QA simulator. On a simulator with the Simplified Chinese Pinyin software keyboard enabled, set `BOFIT_TEST_PINYIN=1` to include native key and candidate selection. Regenerate the String Catalogs after editing translations with `python3 scripts/check_localizations.py --write`.
 

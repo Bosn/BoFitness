@@ -30,6 +30,35 @@
         }
       }
     },
+    "%1$@, %2$@ to %3$@ pounds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@ to %3$@ pounds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@，从 %2$@ 增至 %3$@ 磅"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@ポンドから%3$@ポンドに更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@파운드에서 %3$@파운드로 향상"
+          }
+        }
+      }
+    },
     "%lld workout": {
       "extractionState": "manual",
       "localizations": {

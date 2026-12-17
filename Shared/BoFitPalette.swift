@@ -22,6 +22,17 @@ enum Theme {
     static let caution = adaptive(0xB5790F, 0xE5B454)
     static let danger = adaptive(0xC2432E, 0xF0806B)
 
+    #if os(watchOS)
+    enum Wrist {
+        static let compactHeight: CGFloat = 230
+        static let compactClock = Font.system(.title2, design: .rounded, weight: .bold)
+        static let clock = Font.system(.largeTitle, design: .rounded, weight: .bold)
+        static let heading = Font.headline
+        static let label = Font.caption2.weight(.semibold)
+        static let value = Font.body.weight(.semibold)
+    }
+    #endif
+
     enum Radius {
         static let card: CGFloat = 16, well: CGFloat = 12, control: CGFloat = 10, chip: CGFloat = 8
     }
@@ -42,7 +53,8 @@ enum Theme {
         static let actionHeight: CGFloat = 52
         static let actionWidth: CGFloat = 560
         static let setMeterHeight: CGFloat = 8
-        static let recordBurstHeight: CGFloat = 128
+        static let weightUnitWidth: CGFloat = 112
+        static let sparkWidth: CGFloat = 3
     }
 
     /// The tinted background behind a pill, a selected chip or a tinted card.
@@ -61,11 +73,16 @@ enum Theme {
     static let liftingPulse = Animation.easeInOut(duration: 0.95)
 
     private static func adaptive(_ light: UInt32, _ dark: UInt32, alpha: CGFloat = 1) -> Color {
-        Color(uiColor: UIColor { traits in
+        #if os(watchOS)
+        return Color(.sRGB, red: Double((dark >> 16) & 255) / 255, green: Double((dark >> 8) & 255) / 255,
+                     blue: Double(dark & 255) / 255, opacity: Double(alpha))
+        #else
+        return Color(uiColor: UIColor { traits in
             let value = traits.userInterfaceStyle == .dark ? dark : light
             return UIColor(red: CGFloat((value >> 16) & 255) / 255,
                            green: CGFloat((value >> 8) & 255) / 255,
                            blue: CGFloat(value & 255) / 255, alpha: alpha)
         })
+        #endif
     }
 }

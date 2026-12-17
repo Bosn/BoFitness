@@ -3,13 +3,14 @@ import SwiftUI
 /// The Train tab: the workout in progress, the summary of the workout just finished, or the ready state.
 struct TrainingScreen: View {
     @EnvironmentObject private var store: WorkoutStore
-    var onFinished: () -> Void = {}
+    let onFinished: () -> Void
+    let onRecord: (WorkoutSet) -> Void
 
     var body: some View {
         NavigationStack {
             Group {
                 if let workout = store.active {
-                    ActiveTrainingView(session: workout)
+                    ActiveTrainingView(session: workout, onRecord: onRecord)
                 } else if let id = store.pendingReflectionID,
                           let workout = store.sessions.first(where: { $0.id == id }) {
                     TrainingCompletionView(session: workout) {

@@ -75,8 +75,24 @@ enum TrainingClock {
     }
 }
 
-func trainingWeightText(_ weight: Double) -> String {
-    weight.formatted(.number.locale(AppLanguage.locale).precision(.significantDigits(1...17)).grouping(.never))
+extension EnvironmentValues {
+    @Entry var weightUnit: WeightUnit = .kg
+}
+
+extension WeightUnit {
+    var title: String { self == .kg ? L("Kilograms (kg)") : L("Pounds (lb)") }
+    var axis: String { self == .kg ? L("Weight (kg)") : L("Weight (lb)") }
+    var comparison: String {
+        self == .kg ? L("%1$@, %2$@ to %3$@ kilograms") : L("%1$@, %2$@ to %3$@ pounds")
+    }
+
+    func number(_ kg: Double) -> String { number(kg, locale: AppLanguage.locale) }
+    func load(_ kg: Double) -> String { number(kg) + " " + rawValue }
+
+    func result(_ set: WorkoutSet) -> String {
+        guard let kg = set.weightKg else { return repCountText(set.reps) }
+        return "\(load(kg)) × \(set.reps)"
+    }
 }
 
 /// A multiline note on an input well.

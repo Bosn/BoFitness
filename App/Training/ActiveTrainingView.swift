@@ -7,6 +7,7 @@ enum SetEntryField: String, Identifiable {
 
 /// The workout in progress: the phase and its clock, the working set and the one next step of the phase.
 struct ActiveTrainingView: View {
+    @Environment(\.weightUnit) private var unit
     @EnvironmentObject private var store: WorkoutStore
     @Environment(\.dynamicTypeSize) private var typeSize
     var session: WorkoutSession
@@ -14,7 +15,7 @@ struct ActiveTrainingView: View {
     @State private var field: SetEntryField?
     @State private var correction: SetCorrection?
     @State private var discardAsked = false
-    @State private var weightRecord: WorkoutSet?
+    let onRecord: (WorkoutSet) -> Void
 
     var body: some View {
         PageScaffold(title: nil) { layout in
@@ -24,18 +25,6 @@ struct ActiveTrainingView: View {
                 primaryAction
                 finishWorkoutAction
             }
-        }
-        .overlay(alignment: .top) {
-            if let weightRecord {
-                WeightRecordCelebration(load: weightValue(weightRecord))
-                    .id(weightRecord.id)
-                    .allowsHitTesting(false)
-            }
-        }
-        .task(id: weightRecord?.id) {
-            guard let id = weightRecord?.id else { return }
-            try? await Task.sleep(for: .seconds(3))
-            if !Task.isCancelled && weightRecord?.id == id { weightRecord = nil }
         }
         .toolbar(.visible, for: .navigationBar)
         .navigationTitle(Text(verbatim: L("Workout")))
@@ -62,6 +51,10 @@ struct ActiveTrainingView: View {
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
             }
+        }
+        .onChange(of: session.currentExercise?.currentSet?.id) { _, _ in
+            // A watch can advance the workout while the phone editor is open.
+            field = nil
         }
         .setCorrectionSheet($correction)
     }
@@ -171,7 +164,7 @@ struct ActiveTrainingView: View {
 
     private func referenceLabel(_ reference: Double) -> some View {
         Label {
-            Text(verbatim: "\(L("Starting reference")) · \(trainingWeightText(reference)) kg")
+            Text(verbatim: "\(L("Starting reference")) · \(unit.load(reference))")
         } icon: {
             Image(systemName: "sparkles")
         }
@@ -180,14 +173,14 @@ struct ActiveTrainingView: View {
     }
 
     private func weightValue(_ set: WorkoutSet) -> String {
-        set.weightKg.map { trainingWeightText($0) + " kg" } ?? "—"
+        set.weightKg.map(unit.load) ?? "—"
     }
 
     private func wells(_ set: WorkoutSet) -> some View {
         Columns(wide: !typeSize.isAccessibilitySize, spacing: Theme.Space.m) {
             WorkoutEntryWell(label: L("Weight"),
-                             number: set.weightKg.map { trainingWeightText($0) } ?? "—",
-                             unit: set.weightKg == nil ? nil : "kg",
+                             number: set.weightKg.map(unit.number) ?? "—",
+                             unit: set.weightKg == nil ? nil : unit.rawValue,
                              value: weightValue(set),
                              action: { field = .weight })
                 .accessibilityIdentifier("training.weight")
@@ -229,13 +222,6 @@ struct ActiveTrainingView: View {
         }
     }
 
-    private func completeSet() {
-        store.completeSet { record in
-            weightRecord = record
-            AccessibilityNotification.Announcement(L("New weight record") + " · " + weightValue(record)).post()
-        }
-    }
-
     // MARK: The next step
 
     private var finishWorkoutAction: some View {
@@ -271,7 +257,7 @@ struct ActiveTrainingView: View {
                 }
                 .accessibilityIdentifier("training.startSet")
             case .lifting:
-                PrimaryAction(title: L("Complete set"), icon: "checkmark", action: completeSet)
+                PrimaryAction(title: L("Complete set"), icon: "checkmark", action: { store.completeSet(onWeightRecord: onRecord) })
                     .accessibilityIdentifier("training.completeSet")
             case .resting:
                 if exercise.sets.dropFirst(index + 1).contains(where: { $0.status == .planned }) {
@@ -356,11 +342,4 @@ struct ActiveTrainingView: View {
             }
         }
     }
-}
-
-func trainingSetText(_ set: WorkoutSet) -> String {
-    if let weight = set.weightKg {
-        return "\(trainingWeightText(weight)) kg × \(set.reps)"
-    }
-    return repCountText(set.reps)
 }

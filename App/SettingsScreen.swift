@@ -18,6 +18,7 @@ struct SettingsScreen: View {
     @EnvironmentObject private var store: WorkoutStore
     @AppStorage(AppLanguage.preferenceKey) private var language = "system"
     @AppStorage("appearance") private var appearance = "system"
+    @AppStorage(WeightUnit.preferenceKey) private var unit: WeightUnit = .kg
     @State private var export: PreparedExport?
     @State private var exportName = ""
     @State private var saving = false
@@ -47,6 +48,12 @@ struct SettingsScreen: View {
                         Text(verbatim: L("Light")).tag("light")
                         Text(verbatim: L("Dark")).tag("dark")
                     }
+                    Picker(L("Weight unit"), selection: $unit) {
+                        ForEach(WeightUnit.allCases, id: \.self) { option in
+                            Text(verbatim: option.title).tag(option)
+                        }
+                    }
+                    .accessibilityIdentifier("settings.weightUnit")
                 } header: { Text(verbatim: L("Preferences")) }.listRowBackground(Theme.surface)
                 Section {
                     action("Export new workouts", icon: "square.and.arrow.up") { prepare(.incremental) }
@@ -120,7 +127,7 @@ struct SettingsScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // What the app is: its version, and that the records stay on this iPhone until they are exported.
+    // Describe which data is shared with a paired companion.
     private var aboutSection: some View {
         Section {
             LabeledContent(L("Version"), value: appVersion)
@@ -128,7 +135,7 @@ struct SettingsScreen: View {
         } header: {
             Text(verbatim: L("About"))
         } footer: {
-            Text(verbatim: L("BoFit works offline. Your workouts stay on this iPhone until you export them."))
+            Text(verbatim: L("BoFit works offline. This iPhone stores your log and shares the current exercise with your paired Apple Watch."))
         }
         .listRowBackground(Theme.surface)
     }

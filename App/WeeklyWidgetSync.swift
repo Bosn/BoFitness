@@ -7,13 +7,14 @@ struct WeeklyWidgetSync: ViewModifier {
     let store: WorkoutStore
     let language: String
     let appearance: String
+    let unit: WeightUnit
     @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
         content
             .onAppear { publish(refreshPresentation: true) }
             .onReceive(store.finishedWorkoutsDidChange) { publish() }
-            .onChange(of: [language, appearance]) { _, _ in publish() }
+            .onChange(of: [language, appearance, unit.rawValue]) { _, _ in publish() }
             .onChange(of: scenePhase) { _, phase in if phase == .active { publish() } }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
                 publish(refreshPresentation: true)
@@ -28,7 +29,7 @@ struct WeeklyWidgetSync: ViewModifier {
             if WeeklyWidgetStorage.remove() { WidgetCenter.shared.reloadTimelines(ofKind: WeeklyWidgetStorage.kind) }
             return
         }
-        let snapshot = WeeklyWidgetSnapshot(data: store.weeklyWidgetData(), language: language, appearance: appearance)
+        let snapshot = WeeklyWidgetSnapshot(data: store.weeklyWidgetData(), language: language, appearance: appearance, unit: unit)
         if case let .snapshot(previous) = WeeklyWidgetStorage.read(), previous == snapshot {
             // The same absolute timestamps can fall in a different local week after travel.
             if refreshPresentation { WidgetCenter.shared.reloadTimelines(ofKind: WeeklyWidgetStorage.kind) }
