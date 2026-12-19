@@ -1,0 +1,64 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSHealthShareUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BoFit reads heart rate and active energy during your strength workout."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BoFit 会在力量训练期间读取心率和活动能量。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BoFitは筋力トレーニング中の心拍数とアクティブエネルギーを読み取ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BoFit은 근력 운동 중 심박수와 활동 에너지를 읽습니다."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BoFit saves your strength workout and active energy to Apple Health."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BoFit 会将力量训练和活动能量保存到苹果「健康」。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BoFitは筋力トレーニングとアクティブエネルギーをヘルスケアに保存します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BoFit은 근력 운동과 활동 에너지를 건강 앱에 저장합니다."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

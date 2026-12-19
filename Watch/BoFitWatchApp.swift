@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct BoFitWatchApp: App {
+    @WKApplicationDelegateAdaptor(WatchDelegate.self) private var delegate
     @StateObject private var link = WatchLink()
     @Environment(\.scenePhase) private var scene
 
@@ -20,6 +21,10 @@ private enum EditField: String, Identifiable {
 
 private struct WatchTrainingView: View {
     @ObservedObject var link: WatchLink
+    @ObservedObject private var health = HealthRecording.shared
+    @Environment(\.scenePhase) private var scene
+    @AppStorage("healthPromptedWorkout") private var promptedID = ""
+    @State private var recordingOffer: UUID?
     @State private var editor: EditField?
     @State private var confirming = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -38,6 +43,7 @@ private struct WatchTrainingView: View {
                     } else {
                         waiting
                     }
+                    healthStatus
                     syncStatus
                     Button(role: .destructive) { confirming = true } label: {
                         Label(t("Finish workout"), systemImage: "flag.checkered")
@@ -46,6 +52,9 @@ private struct WatchTrainingView: View {
                     .accessibilityIdentifier("watch.finish")
                 } else {
                     idle
+                }
+                if let key = health.message {
+                    Text(verbatim: t(key)).font(Theme.Wrist.label).foregroundStyle(Theme.caution)
                 }
                 Toggle(t("Speak records"), isOn: $spokenRecords)
                     .font(Theme.Wrist.label)
@@ -74,7 +83,22 @@ private struct WatchTrainingView: View {
             editor = nil
             confirming = false
         }
-        .onChange(of: workout.sessionID) { _, _ in confirming = false }
+        .onChange(of: workout.sessionID, initial: true) { _, _ in
+            confirming = false
+            recordingOffer = nil
+            offerRecording()
+        }
+        .onChange(of: scene) { _, _ in offerRecording() }
+        .confirmationDialog(t("Record in Health?"), isPresented: Binding(
+            get: { recordingOffer != nil }, set: { if !$0 { recordingOffer = nil } }
+        ), titleVisibility: .visible, presenting: recordingOffer) { id in
+            Button(t("Start recording")) {
+                Task { await health.start(for: id) }
+            }
+            Button(t("Skip"), role: .cancel) {}
+        } message: { _ in
+            Text(verbatim: t("Record heart rate and calories in BoFit. End any other workout first."))
+        }
         .confirmationDialog(t("Finish workout?"), isPresented: $confirming, titleVisibility: .visible) {
             Button(t("Finish workout"), role: .destructive) { link.perform(.finishWorkout) }
             Button(t("Cancel"), role: .cancel) {}
@@ -93,6 +117,38 @@ private struct WatchTrainingView: View {
         }
     }
 
+    private func offerRecording() {
+        guard link.shouldOfferRecording, scene == .active, health.phase == .idle,
+              let id = workout.sessionID, promptedID != id.uuidString else { return }
+        promptedID = id.uuidString
+        recordingOffer = id
+    }
+
+    @ViewBuilder private var healthStatus: some View {
+        switch health.phase {
+        case .idle:
+            Button { recordingOffer = workout.sessionID } label: {
+                Label(t("Record in Health"), systemImage: "heart")
+                    .font(Theme.Wrist.label)
+            }
+            .accessibilityIdentifier("watch.health")
+        case .starting, .saving:
+            Text(verbatim: health.phase == .starting ? t("Starting…") : t("Saving to Health…"))
+                .font(Theme.Wrist.label)
+        case .recording:
+            HStack(spacing: Theme.Space.xs) {
+                if let rate = health.bpm {
+                    Text(verbatim: String(format: t("%lld bpm"), Int64(rate)))
+                }
+                if let kcal = health.kcal {
+                    Text(verbatim: String(format: t("%lld kcal"), Int64(kcal)))
+                }
+                if health.bpm == nil && health.kcal == nil { Text(verbatim: t("Recording")) }
+            }
+            .font(Theme.Wrist.label).monospacedDigit().foregroundStyle(Theme.jade)
+        }
+    }
+
     private func working(_ set: WorkoutSet, number: Int, total: Int) -> some View {
         let resting = set.status == .resting
         let phase = resting ? t("Resting") : set.status == .lifting ? t("Lifting") : t("Ready")
@@ -102,12 +158,15 @@ private struct WatchTrainingView: View {
         let name = Text(verbatim: workout.name)
             .font(Theme.Wrist.heading).lineLimit(1).minimumScaleFactor(0.7)
         let status = HStack(spacing: Theme.Space.xs) {
+            if health.phase == .recording {
+                Image(systemName: "heart.fill").accessibilityLabel(t("Recording"))
+            }
             if set.isWarmup { Image(systemName: "flame.fill").accessibilityLabel(t("Warm-up set")) }
             Text(verbatim: phase).lineLimit(1).minimumScaleFactor(0.7)
             if !compact { position }
         }
         .font(Theme.Wrist.label).foregroundStyle(color)
-        let clock = Text(workout.phaseStart ?? Date.now, style: .timer)
+        let clock = ElapsedClock(start: workout.phaseStart ?? .now)
             .font(compact ? Theme.Wrist.compactClock : Theme.Wrist.clock)
             .monospacedDigit().multilineTextAlignment(.center)
             .lineLimit(1).minimumScaleFactor(0.65)
@@ -172,7 +231,7 @@ private struct WatchTrainingView: View {
     private var waiting: some View {
         VStack(spacing: Theme.Space.s) {
             if let start = workout.startedAt {
-                Text(start, style: .timer).font(Theme.Wrist.clock).monospacedDigit()
+                ElapsedClock(start: start).font(Theme.Wrist.clock).monospacedDigit()
                     .multilineTextAlignment(.center).foregroundStyle(Theme.jade)
             }
             Text(verbatim: t("Choose an exercise on iPhone.")).font(Theme.Wrist.heading)
@@ -202,6 +261,17 @@ private struct WatchTrainingView: View {
     }
 }
 
+private struct ElapsedClock: View {
+    let start: Date
+
+    var body: some View {
+        TimelineView(.periodic(from: start, by: 1)) { context in
+            Text(verbatim: TrainingClock.text(context.date.timeIntervalSince(start)))
+        }
+        .id(start)
+    }
+}
+
 private struct CrownEditor: View {
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
@@ -226,7 +296,7 @@ private struct CrownEditor: View {
                 .font(Theme.Wrist.clock).lineLimit(1).minimumScaleFactor(0.5)
                 .monospacedDigit().foregroundStyle(Theme.jade)
                 .accessibilityIdentifier("watch.editor.value")
-            Text(verbatim: weight ? workout.text("Turn crown · 0.1 kg") : workout.text("Turn crown · 1 rep"))
+            Text(verbatim: weight ? workout.text("Turn crown · 0.5 kg") : workout.text("Turn crown · 1 rep"))
                 .font(Theme.Wrist.label).foregroundStyle(Theme.inkSecondary)
             HStack(spacing: Theme.Space.s) {
                 Button { ticks = max(lower, ticks.rounded() - 1) } label: {

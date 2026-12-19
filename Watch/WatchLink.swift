@@ -5,6 +5,7 @@ import WatchKit
 
 /// The phone owns the durable log. The watch keeps a resumable local projection
 /// and sends the entire unconfirmed tail on both the fast and deferred paths.
+@MainActor
 final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
     @Published private(set) var replica = WristReplica()
     @Published private(set) var reachable = false
@@ -15,12 +16,14 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
     private let cache = URL.applicationSupportDirectory.appendingPathComponent("current-workout.json")
     private var active = false
     private var demo = false
+    private(set) var shouldOfferRecording = true
 
     override init() {
         super.init()
         #if targetEnvironment(simulator)
         if let phase = ProcessInfo.processInfo.environment["BOFIT_WATCH_DEMO"] {
             demo = true
+            shouldOfferRecording = phase == "offer"
             loadExample(phase)
             return
         }
@@ -28,6 +31,7 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
         if let data = try? Data(contentsOf: cache), let saved = try? JSONDecoder().decode(WristReplica.self, from: data) {
             replica = saved
         }
+        HealthRecording.shared.update(replica.visible)
         WCSession.default.delegate = self
         WCSession.default.activate()
     }
@@ -49,6 +53,7 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
             try JSONEncoder().encode(value).write(to: cache, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         }
         replica = value
+        if !demo { HealthRecording.shared.update(value.visible) }
     }
 
     func perform(_ action: WristAction) {
@@ -56,7 +61,7 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
             var next = replica
             try next.enqueue(action, at: .now)
             try persist(next)
-            celebration = nil
+            if celebration?.weightKg != next.visible.record?.weightKg { celebration = nil }
             announceIfNeeded()
             #if targetEnvironment(simulator)
             if demo {
@@ -96,7 +101,7 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
         })
     }
 
-    private func receive(_ packet: [String: Any]) {
+    nonisolated private func receive(_ packet: [String: Any]) {
         DispatchQueue.main.async {
             if packet["retry"] as? Bool == true { self.issue = "Could not save. Try again." }
             guard let data = packet["workout"] as? Data,
@@ -113,14 +118,14 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
             return
         }
         if conflict { issue = "iPhone changed this workout. Showing its latest result." }
-        if celebration?.id != next.visible.set?.id { celebration = nil }
+        if celebration?.id != next.visible.record?.id || celebration?.weightKg != next.visible.record?.weightKg { celebration = nil }
         announceIfNeeded()
     }
 
     private func announceIfNeeded() {
         let state = replica.visible
         guard active, let record = state.record, let kg = record.weightKg,
-              let at = record.completedAt, abs(at.timeIntervalSinceNow) < 12,
+              record.id == state.set?.id, state.set?.status == .resting,
               UserDefaults.standard.string(forKey: "lastRecord") != record.id.uuidString else { return }
         UserDefaults.standard.set(record.id.uuidString, forKey: "lastRecord")
         celebration = record
@@ -138,7 +143,7 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
         }
     }
 
-    func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
+    nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
         guard state == .activated else {
             DispatchQueue.main.async { self.reachable = false }
             return
@@ -146,9 +151,9 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
         receive(session.receivedApplicationContext)
         DispatchQueue.main.async { self.refresh() }
     }
-    func sessionReachabilityDidChange(_ session: WCSession) { DispatchQueue.main.async { self.refresh() } }
-    func session(_ session: WCSession, didReceiveMessage message: [String: Any]) { receive(message) }
-    func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) { receive(context) }
+    nonisolated func sessionReachabilityDidChange(_ session: WCSession) { DispatchQueue.main.async { self.refresh() } }
+    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) { receive(message) }
+    nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) { receive(context) }
 
     #if targetEnvironment(simulator)
     private func loadExample(_ phase: String) {

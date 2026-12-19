@@ -52,13 +52,15 @@ private struct RootTabs: View {
     @EnvironmentObject private var store: WorkoutStore
     @Environment(\.locale) private var locale
     @Environment(\.weightUnit) private var unit
+    @Environment(\.scenePhase) private var scene
+    @State private var presentedSet: UUID?
     @State private var record: WeightRecordCelebration.Event?
     @State private var tab: AppTab = .train
     @State private var insightsRange: InsightsRange = .thirty
 
     var body: some View {
         TabView(selection: $tab) {
-            TrainingScreen(onFinished: { tab = .history }, onRecord: celebrate)
+            TrainingScreen(onFinished: { tab = .history })
                 .tabItem { Label(L("Train"), systemImage: "figure.strengthtraining.traditional").accessibilityIdentifier("tab.train") }.tag(AppTab.train)
             DashboardScreen(range: $insightsRange)
                 .tabItem { Label(L("Insights"), systemImage: "chart.xyaxis.line").accessibilityIdentifier("tab.dashboard") }.tag(AppTab.dashboard)
@@ -83,10 +85,9 @@ private struct RootTabs: View {
         .onChange(of: store.active?.currentExercise?.currentSet?.id) { _, id in
             if record?.id != id { record = nil }
         }
-        .onChange(of: store.latestRecord?.id) { _, _ in
-            guard store.state.watchReceipt != nil, let set = store.latestRecord,
-                  let date = set.completedAt, abs(date.timeIntervalSinceNow) < 12 else { return }
-            celebrate(set)
+        .onChange(of: store.latestRecord) { _, _ in presentRecord() }
+        .onChange(of: scene) { _, phase in
+            if phase == .active { presentRecord() }
         }
         .onOpenURL { url in
             guard url.scheme?.lowercased() == "bofit", url.host?.lowercased() == "insights", url.path == "/week" else { return }
@@ -102,8 +103,14 @@ private struct RootTabs: View {
         }
     }
 
-    private func celebrate(_ set: WorkoutSet) {
-        guard let kg = set.weightKg else { return }
+    private func presentRecord() {
+        guard let set = store.latestRecord, let kg = set.weightKg,
+              set.id == store.active?.currentExercise?.currentSet?.id else {
+            record = nil
+            return
+        }
+        guard scene == .active, presentedSet != set.id else { return }
+        presentedSet = set.id
         let event = WeightRecordCelebration.Event(id: set.id, load: unit.load(kg))
         record = event
         AccessibilityNotification.Announcement(event.title).post()

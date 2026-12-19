@@ -1,4 +1,4 @@
-# BoFit 0.5.0 — Current product specification
+# BoFit 0.5.1 — Current product specification
 
 BoFit is an offline iPhone strength log. The user records individual sets and the intervals spent preparing, lifting and resting. An optional Apple Watch companion controls the current strength exercise. No account or network service is required.
 
@@ -6,7 +6,9 @@ BoFit is an offline iPhone strength log. The user records individual sets and th
 
 Start the workout and choose each exercise on iPhone. Open BoFit on the paired watch to see the exercise, phase, set number, elapsed time, load and reps. Use the primary button to start, complete, start the next set or close the last set. Rest starts at completion and ends only on the next action. Finish workout requires confirmation and opens the usual summary on iPhone. An unfinished lift is skipped.
 
-Tap a load or rep value and turn the Digital Crown or use the step buttons. Confirm once to save. Each step changes the load by 0.1 kg in either display unit or the count by one, with at least one repetition. The watch follows the phone language and unit. Each new working weight record on the active watch triggers the shared fireworks, a success haptic and optional spoken weight. With Reduce Motion the trophy remains visible without particles.
+Tap a load or rep value and turn the Digital Crown or use the step buttons. Confirm once to save. Each step changes the load by 0.5 kg in either display unit or the count by one, with at least one repetition. The watch follows the phone language and unit. Each new working weight record on the active watch triggers the shared fireworks, a success haptic and optional spoken weight. With Reduce Motion the trophy remains visible without particles.
+
+Offer optional Apple Health recording when the watch opens an active workout. Ask before starting because watchOS runs a single workout session. Record indoor traditional strength across sets and rests until finish, with live heart rate and active calories when available. A synced discard discards the open builder. Sensor readings stay out of BoFit files and messages. Logging remains usable without permission. Keep seconds in the phase clock even when watchOS limits the refresh rate. A live session supports Always On within system and device limits. See [watch recording and acceptance](specs/0.5.1.md).
 
 The phone keeps the authoritative log. Both devices derive elapsed time from phase timestamps. After the initial sync the watch can operate on the current exercise offline, queue changes locally and retry on reconnect. Conflicting phone changes take precedence and the watch explains when it discards outdated input. See the [companion specification](specs/0.5.0.md) for acceptance and persistence details.
 
@@ -37,7 +39,7 @@ For each exercise in a finished workout, compare its best completed working set 
 - The workout's toolbar offers Discard workout in an overflow menu. After confirmation, nothing of the workout in progress is saved, the pre-workout form is empty, the Live Activity ends and no record appears in history. A discard does not change the export ledger.
 - The first two slots each have a Warm-up set switch while planned or lifting. Keep warm-up results and their timing in the training log, totals and exports. Use working sets for performance references, personal bests, trends and weekly widget weight records.
 - In each working-set card, show the most recent finished workout with working results and the all-time results from finished workouts. For both scopes, show the heaviest working set, using reps to break load ties, and the highest-rep working set, using load to break rep ties. Use recency after both metrics and show the actual pair and completion time. Merge the two labels when one set holds both. When a scope has no recorded load, show its highest-rep set.
-- When Complete set starts rest, compare against every earlier numeric working result for this movement, including earlier completed sets in this workout. The first numeric result establishes the baseline. Every strict increase above the maximum starts a fresh full-screen firework animation and ember notice. With Reduce Motion, show the notice and announce the record without fireworks. Edits during rest or in History update saved results without replaying the effect.
+- When Complete set starts rest, compare against every earlier numeric working result for this movement, including earlier completed sets in this workout. The first numeric result establishes the baseline. Every strict increase above the maximum starts a fresh full-screen firework animation and ember notice. With Reduce Motion, show the notice and announce the record without fireworks. Reevaluate actual weight entered during rest. Wait for the phone weight editor to close before presenting or announcing the result. Show at most one celebration per set on each device, including when returning during that same rest. History corrections never trigger it.
 
 ## Development signing reminder
 
@@ -61,7 +63,7 @@ History groups workouts by the month in which they started, newest first. Delete
 
 In the exercise picker, delete a custom exercise by swiping it to the left. Offer this only while no workout, finished or in progress, uses the exercise. Bundled exercises cannot be deleted.
 
-Localize UI, charts, form choices and accessibility in Simplified Chinese, English, Korean and Japanese. Follow the system with a manual override and Simplified Chinese fallback. Provide system (default), light and dark appearance. Settings includes an About section that shows the app version and states that BoFit works offline and that workouts stay on the iPhone until they are exported. Maintain English repository instructions, current and historical specs and generated change records using the BoLearn conventions.
+Localize UI, charts, form choices and accessibility in Simplified Chinese, English, Korean and Japanese. Follow the system with a manual override and Simplified Chinese fallback. Provide system (default), light and dark appearance. Settings includes an About section that shows the app version and states that BoFit works offline and explains the watch sync and optional Apple Health recording. Maintain English repository instructions, current and historical specs and generated change records using the BoLearn conventions.
 
 ## Date-range export and model upgrades
 

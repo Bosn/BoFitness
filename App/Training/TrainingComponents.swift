@@ -62,19 +62,6 @@ enum TrainingLabels {
     }
 }
 
-/// Elapsed time as m:ss, or h:mm:ss from one hour.
-enum TrainingClock {
-    static func text(_ seconds: TimeInterval) -> String {
-        let total = max(0, Int(seconds.rounded(.down)))
-        let hours = total / 3600
-        let mins = (total / 60) % 60
-        let secs = total % 60
-        return hours > 0
-            ? String(format: "%d:%02d:%02d", hours, mins, secs)
-            : String(format: "%d:%02d", mins, secs)
-    }
-}
-
 extension EnvironmentValues {
     @Entry var weightUnit: WeightUnit = .kg
 }

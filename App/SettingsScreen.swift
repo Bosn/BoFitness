@@ -135,7 +135,7 @@ struct SettingsScreen: View {
         } header: {
             Text(verbatim: L("About"))
         } footer: {
-            Text(verbatim: L("BoFit works offline. This iPhone stores your log and shares the current exercise with your paired Apple Watch."))
+            Text(verbatim: L("BoFit works offline. This iPhone stores your log and shares the current exercise with your paired Apple Watch.") + " " + L("Optional Apple Watch recordings save a strength workout to Apple Health. Heart rate and energy stay out of BoFit exports."))
         }
         .listRowBackground(Theme.surface)
     }

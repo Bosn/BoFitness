@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1
+
+- Adjust weight by 0.5 kg per Digital Crown step or tap on Apple Watch, in either display unit.
+- Choose to record an indoor strength workout in Apple Health from the watch. Keep BoFit visible during rests and exercise changes, show available heart rate and active calories, and display elapsed time with seconds.
+- Celebrate a new working maximum when the actual weight is entered during rest. Show a missed record on returning to the same rest. Keep ties and warm-ups quiet.
+
+[Release specification](docs/specs/0.5.1.md)
+
 ## 0.5.0
 
 - Control an active exercise on Apple Watch. Follow rest time, complete sets, start the next set and finish the workout. Adjust load by 0.1 kg or reps by one with the Digital Crown.

@@ -15,7 +15,6 @@ struct ActiveTrainingView: View {
     @State private var field: SetEntryField?
     @State private var correction: SetCorrection?
     @State private var discardAsked = false
-    let onRecord: (WorkoutSet) -> Void
 
     var body: some View {
         PageScaffold(title: nil) { layout in
@@ -43,7 +42,7 @@ struct ActiveTrainingView: View {
         .sheet(isPresented: $catalogOpen) {
             TrainingCatalogPicker(muscles: session.pre.muscles)
         }
-        .sheet(item: $field) { entryField in
+        .sheet(item: $field, onDismiss: { store.weightEditorSetID = nil }) { entryField in
             if let exercise = store.active?.currentExercise,
                let definition = store.definition(id: exercise.exerciseID),
                let set = exercise.currentSet {
@@ -182,7 +181,10 @@ struct ActiveTrainingView: View {
                              number: set.weightKg.map(unit.number) ?? "—",
                              unit: set.weightKg == nil ? nil : unit.rawValue,
                              value: weightValue(set),
-                             action: { field = .weight })
+                             action: {
+                                 store.weightEditorSetID = set.id
+                                 field = .weight
+                             })
                 .accessibilityIdentifier("training.weight")
             WorkoutEntryWell(label: L("Reps"),
                              number: String(set.reps),
@@ -257,7 +259,7 @@ struct ActiveTrainingView: View {
                 }
                 .accessibilityIdentifier("training.startSet")
             case .lifting:
-                PrimaryAction(title: L("Complete set"), icon: "checkmark", action: { store.completeSet(onWeightRecord: onRecord) })
+                PrimaryAction(title: L("Complete set"), icon: "checkmark", action: { store.completeSet() })
                     .accessibilityIdentifier("training.completeSet")
             case .resting:
                 if exercise.sets.dropFirst(index + 1).contains(where: { $0.status == .planned }) {

@@ -13,7 +13,8 @@ final class PhoneWatchLink: NSObject, WCSessionDelegate {
         WCSession.default.delegate = self
         WCSession.default.activate()
         // @Published sends before assignment. Read the committed state on the next main turn.
-        changes = store.$state.map(\.watchVersion).removeDuplicates().dropFirst()
+        changes = store.$state.map(\.watchVersion).removeDuplicates().dropFirst().map { _ in () }
+            .merge(with: store.$weightEditorSetID.dropFirst().filter { $0 == nil }.map { _ in () })
             .receive(on: DispatchQueue.main).sink { [weak self] _ in self?.publish() }
     }
 
@@ -29,7 +30,7 @@ final class PhoneWatchLink: NSObject, WCSessionDelegate {
                                  bodyweight: definition?.convention == .bodyweight, unit: unit, language: language,
                                  maximum: exercise.flatMap { store.workingMaximum(exerciseID: $0.exerciseID,
                                                                                 excluding: $0.currentSet?.id) },
-                                 record: store.latestRecord)
+                                 record: store.latestRecord, lastDiscardedWorkout: store.state.lastDiscardedWorkout)
         guard let data = try? JSONEncoder().encode(state) else { return [:] }
         return ["workout": data]
     }

@@ -1287,7 +1287,7 @@ extension WorkoutCoreTests {
                             sessionID: phone.active?.id, startedAt: phone.active?.startedAt,
                             exercise: exercise, maximum: exercise.flatMap {
                                 phone.workingMaximum(exerciseID: $0.exerciseID, excluding: $0.currentSet?.id)
-                            }, record: phone.latestRecord)
+                            }, record: phone.latestRecord, lastDiscardedWorkout: phone.state.lastDiscardedWorkout)
     }
 
     func testWatchOfflineTimingPartialAcknowledgementAndDuplicateAfterRelaunch() throws {
@@ -1297,7 +1297,7 @@ extension WorkoutCoreTests {
         XCTAssertTrue(phone.addExercise(id: "barbell-bench-press"))
         var watch = WristReplica()
         XCTAssertFalse(watch.receive(snapshot(phone)))
-        try watch.enqueue(.weight(WristAdjustment.kilograms(from: 59.9, ticks: 1)), at: clock.date)
+        try watch.enqueue(.weight(WristAdjustment.kilograms(from: 59.5, ticks: 1)), at: clock.date)
         try watch.enqueue(.reps(9), at: clock.date)
         try watch.enqueue(.start, at: clock.date)
         let prefix = try XCTUnwrap(watch.batch)
@@ -1401,8 +1401,93 @@ extension WorkoutCoreTests {
         try watch.enqueue(.finishWorkout, at: clock.date)
         try phone.receiveWatch(XCTUnwrap(watch.batch))
         XCTAssertEqual(phone.sessions.first?.completedSets.count, 4)
-        XCTAssertEqual(WristAdjustment.kilograms(from: 50.2, ticks: -1), 50.1)
-        XCTAssertEqual(WristAdjustment.kilograms(from: 45.359237, ticks: 1), 45.459237, accuracy: 1e-12)
+        XCTAssertEqual(WristAdjustment.kilograms(from: 50.2, ticks: -1), 49.7)
+        XCTAssertEqual(WristAdjustment.kilograms(from: 45.359237, ticks: 1), 45.859237, accuracy: 1e-12)
+    }
+
+    func testRecordingFollowsWorkoutAcrossExercisesFinishAndDiscard() throws {
+        let url = try folder()
+        let phone = store(at: url)
+        start(phone)
+        let id = try XCTUnwrap(phone.active?.id)
+        XCTAssertTrue(phone.addExercise(id: "barbell-bench-press"))
+        XCTAssertTrue(phone.finishExercise())
+        XCTAssertEqual(snapshot(phone).recordingAction(for: id), .keep)
+        var watch = WristReplica()
+        XCTAssertFalse(watch.receive(snapshot(phone)))
+        try watch.enqueue(.finishWorkout, at: clock.date)
+        XCTAssertEqual(watch.visible.recordingAction(for: id), .save)
+        try phone.receiveWatch(XCTUnwrap(watch.batch))
+        XCTAssertEqual(snapshot(phone).recordingAction(for: id), .save)
+        XCTAssertTrue(phone.dismissReflection())
+        start(phone)
+        let other = try XCTUnwrap(phone.active?.id)
+        XCTAssertTrue(phone.discardWorkout())
+        let restored = store(at: url)
+        XCTAssertEqual(snapshot(restored).recordingAction(for: other), .discard)
+        XCTAssertEqual(snapshot(restored).recordingAction(for: id), .save)
+    }
+
+    func testWatchClockKeepsSecondsAcrossMinuteAndHourBoundaries() {
+        for (offset, expected) in [(-1, "0:00"), (9, "0:09"), (59, "0:59"), (60, "1:00"),
+                                   (61, "1:01"), (3599, "59:59"), (3601, "1:00:01")] {
+            XCTAssertEqual(TrainingClock.text(Double(offset)), expected)
+        }
+        XCTAssertEqual(WristAdjustment.kilograms(from: -0.25, ticks: 1), 0.25)
+    }
+
+    func testRestCorrectionsAndNewWorkingMaximumOnEitherDevice() throws {
+        let phone = store(at: try folder())
+        let exercise = "barbell-bench-press"
+        start(phone)
+        XCTAssertTrue(phone.addExercise(id: exercise))
+        XCTAssertTrue(phone.setWeight(40))
+        XCTAssertTrue(phone.setReps(16))
+        XCTAssertTrue(phone.startSet())
+        XCTAssertTrue(phone.completeSet())
+        _ = finish(phone)
+        clock.advance(60)
+        start(phone)
+        XCTAssertTrue(phone.addExercise(id: exercise))
+        XCTAssertTrue(phone.setWarmup(true))
+        XCTAssertTrue(phone.setWeight(35))
+        XCTAssertTrue(phone.setReps(12))
+        XCTAssertTrue(phone.startSet())
+        XCTAssertTrue(phone.completeSet())
+        XCTAssertNil(phone.latestRecord)
+        XCTAssertTrue(phone.startNextSet())
+        XCTAssertTrue(phone.completeSet())
+        XCTAssertNil(phone.latestRecord)
+        clock.advance(30)
+        phone.weightEditorSetID = phone.active?.currentExercise?.currentSet?.id
+        XCTAssertTrue(phone.setWeight(42))
+        XCTAssertNil(snapshot(phone).record)
+        XCTAssertTrue(phone.setWeight(45))
+        XCTAssertNil(phone.latestRecord)
+        phone.weightEditorSetID = nil
+        let first = try XCTUnwrap(phone.latestRecord)
+        XCTAssertEqual(first.weightKg, 45)
+        XCTAssertTrue(phone.setReps(10))
+        XCTAssertEqual(phone.latestRecord?.id, first.id)
+        XCTAssertTrue(phone.startNextSet())
+        var watch = WristReplica()
+        XCTAssertFalse(watch.receive(snapshot(phone)))
+        try watch.enqueue(.complete, at: clock.date)
+        XCTAssertNil(watch.visible.record)
+        try phone.receiveWatch(XCTUnwrap(watch.batch))
+        XCTAssertFalse(watch.receive(snapshot(phone)))
+        clock.advance(25)
+        try watch.enqueue(.weight(50), at: clock.date)
+        let second = try XCTUnwrap(watch.visible.record)
+        XCTAssertNotEqual(second.id, first.id)
+        try phone.receiveWatch(XCTUnwrap(watch.batch))
+        XCTAssertEqual(phone.latestRecord, second)
+        XCTAssertFalse(watch.receive(snapshot(phone)))
+        try watch.enqueue(.next, at: clock.date)
+        try watch.enqueue(.complete, at: clock.date)
+        XCTAssertNil(watch.visible.record)
+        try phone.receiveWatch(XCTUnwrap(watch.batch))
+        XCTAssertNil(phone.latestRecord)
     }
 
     func testWatchMissingLoadAndWarmup() throws {
@@ -1459,6 +1544,7 @@ extension WorkoutCoreTests {
         let exported = String(decoding: try phone.prepareExport(.full).data, as: UTF8.self)
         XCTAssertFalse(exported.contains("watchReceipt"))
         XCTAssertFalse(exported.contains("watchVersion"))
+        XCTAssertFalse(exported.contains("lastDiscardedWorkout"))
         XCTAssertFalse(store(at: url).unreadable)
     }
 }

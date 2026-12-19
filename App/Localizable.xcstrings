@@ -4090,6 +4090,35 @@
         }
       }
     },
+    "Optional Apple Watch recordings save a strength workout to Apple Health. Heart rate and energy stay out of BoFit exports.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional Apple Watch recordings save a strength workout to Apple Health. Heart rate and energy stay out of BoFit exports."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可选择在 Apple Watch 上将力量训练存入苹果「健康」。BoFit 的导出文件不包含心率和能量。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watchで筋力トレーニングをヘルスケアに保存できます。BoFitの書き出しに心拍数とエネルギーは含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch에서 선택적으로 근력 운동을 건강 앱에 저장할 수 있습니다. BoFit 내보내기에는 심박수와 에너지가 포함되지 않습니다."
+          }
+        }
+      }
+    },
     "Per dumbbell": {
       "extractionState": "manual",
       "localizations": {

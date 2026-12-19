@@ -6,6 +6,7 @@ struct WorkoutLibrary: Codable {
     var documentType = WorkoutFormat.Document.library.rawValue
     var watchVersion = 0
     var watchReceipt: UUID?
+    var lastDiscardedWorkout: UUID?
     var pre = PreWorkout()
     var active: WorkoutSession?
     var sessions: [WorkoutSession] = []
@@ -21,6 +22,7 @@ struct WorkoutLibrary: Codable {
         documentType = try fields.decode(String.self, forKey: .documentType)
         watchVersion = try fields.decodeIfPresent(Int.self, forKey: .watchVersion) ?? 0
         watchReceipt = try fields.decodeIfPresent(UUID.self, forKey: .watchReceipt)
+        lastDiscardedWorkout = try fields.decodeIfPresent(UUID.self, forKey: .lastDiscardedWorkout)
         pre = try fields.decodeIfPresent(PreWorkout.self, forKey: .pre) ?? PreWorkout()
         active = try fields.decodeIfPresent(WorkoutSession.self, forKey: .active)
         sessions = try fields.decode([WorkoutSession].self, forKey: .sessions)
@@ -64,7 +66,13 @@ enum WorkoutJSON {
 final class WorkoutStore: ObservableObject {
     @Published private(set) var lastError: WorkoutError?
     @Published private(set) var state = WorkoutLibrary()
-    private(set) var latestRecord: WorkoutSet?
+    // The weight editor autosaves each keystroke. Keep intermediate loads out
+    // of record announcements on both devices until the sheet has disappeared.
+    @Published var weightEditorSetID: UUID?
+    private var recordCandidate: WorkoutSet?
+    var latestRecord: WorkoutSet? {
+        recordCandidate?.id == weightEditorSetID ? nil : recordCandidate
+    }
     let finishedWorkoutsDidChange = PassthroughSubject<Void, Never>()
     private let file: URL
     private(set) var unreadable = false
@@ -142,11 +150,13 @@ final class WorkoutStore: ObservableObject {
         let previous = active?.currentExercise?.currentSet
         state = next
         if let exercise = active?.currentExercise, let set = exercise.currentSet,
-           set.status == .resting, previous?.status != .resting || previous?.id != set.id,
+           set.status == .resting,
+           previous?.status != .resting || previous?.id != set.id || previous?.weightKg != set.weightKg,
            breaksWeightRecord(set, exerciseID: exercise.exerciseID) {
-            latestRecord = set
-        } else if active?.currentExercise?.currentSet != previous {
-            latestRecord = nil
+            recordCandidate = set
+        } else if active?.currentExercise?.currentSet?.id != previous?.id ||
+                    active?.currentExercise?.currentSet?.weightKg != previous?.weightKg {
+            recordCandidate = nil
         }
     }
 
@@ -453,7 +463,8 @@ final class WorkoutStore: ObservableObject {
 
     @discardableResult func discardWorkout() -> Bool {
         change { library in
-            guard library.active != nil else { throw WorkoutError.invalidAction }
+            guard let id = library.active?.id else { throw WorkoutError.invalidAction }
+            library.lastDiscardedWorkout = id
             library.active = nil
         }
     }

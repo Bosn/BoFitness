@@ -13,3 +13,4 @@
 - [0.4.0 exercise references, set progress, warm-ups and signing reminder](0.4.0.md) and [change record](../changes/0.4.0.md)
 - [0.4.1 weight units and consecutive records](0.4.1.md) and [change record](../changes/0.4.1.md)
 - [0.5.0 Apple Watch companion](0.5.0.md) and [change record](../changes/0.5.0.md)
+- [0.5.1 Watch recording, seconds and working records](0.5.1.md) and [change record](../changes/0.5.1.md)

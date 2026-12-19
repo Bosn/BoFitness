@@ -43,7 +43,9 @@ open BoFit.xcodeproj
 
 **Use Apple Watch**
 
-Open BoFit on your paired watch after starting a workout and choosing an exercise on iPhone. Complete a set to start rest, then start the next set directly on the watch. Tap weight or reps, turn the Digital Crown and confirm. Scroll down to finish the workout or disable spoken records. Pending edits sync on reconnection. Conflicting phone edits take precedence.
+Open BoFit on your paired watch after starting a workout and choosing an exercise on iPhone. Complete a set to start rest, then start the next set directly on the watch. Tap weight or reps, turn the Digital Crown and confirm. Each weight step is 0.5 kg. Scroll down to finish the workout or disable spoken records. Pending edits sync on reconnection. Conflicting phone edits take precedence.
+
+For heart rate and active calories, end any workout in Apple's Workout app first. Choose **Start recording** on the watch in BoFit and allow Health access. BoFit keeps recording through rests and exercise changes and saves the strength workout to Apple Health on finish. If the phone is offline, finish on the watch. **Skip** keeps the set controls available. The clock displays seconds. Wrist-down updates depend on Always On and watchOS.
 
 The interface supports English, Simplified Chinese, Japanese and Korean. Choose the language, appearance and weight unit in **Settings**. Switch between kg and lb in the weight editor at any time. Exports always use kg.
 

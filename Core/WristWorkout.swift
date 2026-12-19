@@ -91,6 +91,14 @@ struct WristWorkout: Codable, Equatable {
     var language = ""
     var maximum: Double?
     var record: WorkoutSet?
+    var lastDiscardedWorkout: UUID?
+
+    enum RecordingAction { case keep, save, discard }
+
+    func recordingAction(for id: UUID) -> RecordingAction {
+        if id == sessionID { return .keep }
+        return lastDiscardedWorkout == id ? .discard : .save
+    }
 
     var set: WorkoutSet? { exercise?.currentSet }
     var phaseStart: Date? { self.set?.completedAt ?? set?.startedAt ?? startedAt }
@@ -112,9 +120,13 @@ struct WristWorkout: Codable, Equatable {
             let previous = self.set
             try exercise?.applySetAction(command.action, at: command.at, bodyweight: bodyweight)
             // An offline next-set action commits the final (possibly corrected) rest values.
-            if let previous, !previous.isWarmup, let kg = previous.weightKg {
-                if command.action == .next { maximum = max(maximum ?? kg, kg) }
-                if command.action == .complete, let maximum, kg > maximum { record = self.set }
+            if command.action == .next, let previous, !previous.isWarmup, let kg = previous.weightKg {
+                maximum = max(maximum ?? kg, kg)
+            }
+            // The lifter can enter the actual weight after tapping Complete.
+            if let current = self.set, current.status == .resting, !current.isWarmup,
+               let kg = current.weightKg, let maximum, kg > maximum {
+                record = current
             }
         }
     }
@@ -162,11 +174,24 @@ struct WristReplica: Codable {
     }
 }
 
+/// Elapsed time as m:ss, or h:mm:ss from one hour.
+enum TrainingClock {
+    static func text(_ seconds: TimeInterval) -> String {
+        let total = max(0, Int(seconds.rounded(.down)))
+        let hours = total / 3600
+        let mins = (total / 60) % 60
+        let secs = total % 60
+        return hours > 0
+            ? String(format: "%d:%02d:%02d", hours, mins, secs)
+            : String(format: "%d:%02d", mins, secs)
+    }
+}
+
 enum WristAdjustment {
     static func kilograms(from initial: Double, ticks: Int) -> Double {
         guard ticks != 0, let value = Decimal(string: String(initial), locale: Locale(identifier: "en_US_POSIX")) else {
             return initial
         }
-        return NSDecimalNumber(decimal: value + Decimal(ticks) / 10).doubleValue
+        return NSDecimalNumber(decimal: value + Decimal(ticks) / 2).doubleValue
     }
 }

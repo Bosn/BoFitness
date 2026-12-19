@@ -4,13 +4,12 @@ import SwiftUI
 struct TrainingScreen: View {
     @EnvironmentObject private var store: WorkoutStore
     let onFinished: () -> Void
-    let onRecord: (WorkoutSet) -> Void
 
     var body: some View {
         NavigationStack {
             Group {
                 if let workout = store.active {
-                    ActiveTrainingView(session: workout, onRecord: onRecord)
+                    ActiveTrainingView(session: workout)
                 } else if let id = store.pendingReflectionID,
                           let workout = store.sessions.first(where: { $0.id == id }) {
                     TrainingCompletionView(session: workout) {

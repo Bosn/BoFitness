@@ -172,4 +172,6 @@ Use the shared dark palette, rounded monospaced clock and watch type styles from
 
 Place two equal load and rep buttons above the jade primary capsule. Use the shared minimum touch target. A sheet shows the value, Crown increment, step controls and a single confirmation. Keep the destructive finish control below the primary action with a separate confirmation. Show sync status when offline or pending. Place the spoken-record preference after the workout controls.
 
+Use a system confirmation for optional Health recording, with a warning about other workouts. Keep the primary action in place. Add a heart next to the phase during recording and show available heart rate and active energy below the primary action in jade monospaced label text. Use that area for the Health button when idle. Present failures in the caution color. Show elapsed seconds at every refresh, including in Always On. The Crown editor labels a 0.5 kg increment.
+
 Both apps use RecordFireworks from App/Design. Each new set identity starts a fresh, noninteractive window-sized canvas. The watch centers an ember trophy and localized load in a surface well. Reduce Motion removes the sparks. Use the existing dumbbell icon with the circular watch mask.

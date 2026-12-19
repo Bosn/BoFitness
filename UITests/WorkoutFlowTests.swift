@@ -144,6 +144,12 @@ final class WorkoutFlowTests: XCTestCase {
         tap("training.startNextSet")
         tap("training.completeSet")
         XCTAssertFalse(record.exists)
+        tap("training.weight")
+        tap("training.weight.step.plus5")
+        tap("training.entry.done")
+        XCTAssertTrue(record.waitForExistence(timeout: 2))
+        XCTAssertTrue(record.label.contains("70 kg"), record.label)
+        capture("rest-correction-record")
     }
 
     func testPoundEntrySurvivesUnitChangesAndRelaunch() throws {
